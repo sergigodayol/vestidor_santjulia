@@ -972,6 +972,11 @@
                     <p id="msg-admin-multa" class="msg-estat"></p>
                 </div>
                 
+                <div id="admin-card-noms" class="card mb-12" style="display:none;">
+                    <p class="titol-subseccio">🧩 Noms sense jugador associat</p>
+                    <p class="text-suau" id="admin-noms-text"></p>
+                </div>
+
                 <div id="admin-card-resultats" class="card">
                     <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span> Introduir Resultats Reals - Jornada <span id="txt-jornada-admin-evaluar" class="c-danger">-</span></p>
                     <p style="color:var(--text-muted); font-size:var(--fs-sm); margin:-0.4rem 0 1rem 0;">Si un partit s'ha suspès, marca <strong>Anul·lat</strong>: no compta per a ningú (ni suma ni resta punts).</p>
@@ -1141,6 +1146,8 @@
         const RESULTAT_ANULAT = 'A'; // Valor que es guarda a resultados_reales quan un partit s'ha suspès
 
         async function inicializarDashboard() {
+            await carregarRoster();
+            if (rolUsuari === 'admin') carregarNomsOrfes();
             try {
                 const { data: llistaPerfils } = await clienteSupabase.from('perfils').select('*').order('nom_real', { ascending: true });
                 const selectMvp = document.getElementById('select-nom-mvp');
@@ -1331,8 +1338,10 @@
             // Treu accents/dièresis (Martí Solà -> marti sola) per no dependre de noms de fitxer amb tildes
             const nomNormalitzat = nomJugador.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-            // Converteix "Marti Sola" a "marti_sola.jpg"
-            const nomFitxer = nomNormalitzat.toLowerCase().replace(/\s+/g, '_') + '.jpg';
+            // Converteix "Marti Sola" a "marti_sola.jpg"; si el jugador és a la plantilla, mana el seu camp foto
+            const jug = jugadorPerNom(nomJugador);
+            const derivat = (txt) => String(txt).trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '_') + '.jpg';
+            const nomFitxer = (jug && jug.foto) ? jug.foto : derivat(jug ? jug.nom : nomNormalitzat);
             
             // Si la foto no existeix, crea un cercle Blau i Blanc amb les inicials (Ex: "SE")
             const fallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(nomJugador)}&background=2563eb&color=fff&rounded=true&bold=true&size=128`;
@@ -1455,12 +1464,69 @@
 
         function escapaHTML(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+        // ===== PLANTILLA DE JUGADORS (taula jugadors: nom oficial + àlies + foto) =====
+        // Si la taula no existeix (o és buida) tot funciona com abans, per aproximació de noms.
+        let rosterJugadors = [];
+        const memoJugadorPerNom = new Map();
+
+        async function carregarRoster() {
+            try {
+                const { data, error } = await clienteSupabase.from('jugadors').select('nom, alias, foto, actiu');
+                if (!error && Array.isArray(data)) { rosterJugadors = data; memoJugadorPerNom.clear(); }
+            } catch (e) { /* sense plantilla: es manté el comportament anterior */ }
+        }
+
+        function clauNom(t) { return String(t == null ? '' : t).trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' '); }
+
+        // Troba el jugador de la plantilla: primer nom o àlies exactes; si no, per aproximació, només si hi ha un únic candidat
+        function jugadorPerNom(nom) {
+            const k = clauNom(nom);
+            if (!k || !rosterJugadors.length) return null;
+            if (memoJugadorPerNom.has(k)) return memoJugadorPerNom.get(k);
+            let trobat = rosterJugadors.find(j => clauNom(j.nom) === k || (j.alias || []).some(a => clauNom(a) === k)) || null;
+            if (!trobat) {
+                const candidats = rosterJugadors.filter(j => paraulesCoincideixen(j.nom, nom) || (j.alias || []).some(a => paraulesCoincideixen(a, nom)));
+                if (candidats.length === 1) trobat = candidats[0];
+            }
+            memoJugadorPerNom.set(k, trobat);
+            return trobat;
+        }
+
+        // Només per a l'admin: noms de multes, entrenos i aniversaris que no corresponen a cap jugador de la plantilla
+        async function carregarNomsOrfes() {
+            if (!rosterJugadors.length) return;
+            try {
+                const [m, e, a] = await Promise.all([
+                    clienteSupabase.from('multas').select('nom_jugador'),
+                    clienteSupabase.from('punts_entreno').select('nom_jugador'),
+                    clienteSupabase.from('aniversaris').select('nom_jugador')
+                ]);
+                const noms = new Set();
+                [m, e, a].forEach(r => (r.data || []).forEach(f => { const n = String(f.nom_jugador || '').trim(); if (n && !jugadorPerNom(n)) noms.add(n); }));
+                const card = document.getElementById('admin-card-noms'), text = document.getElementById('admin-noms-text');
+                if (!card || !text || !noms.size) return;
+                text.textContent = [...noms].sort((x, y) => x.localeCompare(y, 'ca')).join(', ') +
+                    ". Afegeix-los com a àlies d'un jugador (o com a jugador nou) a Supabase → Table Editor → jugadors.";
+                card.style.display = 'block';
+            } catch (err) { /* sense avís */ }
+        }
+
+        function nomOficial(nom) { const j = jugadorPerNom(nom); return j ? j.nom : String(nom == null ? '' : nom).trim(); }
+
         // "Martí Oller" coincideix amb "Martí Oller Brunet": les paraules del nom més curt han d'estar al més llarg
-        function coincideixNom(a, b) {
+        function paraulesCoincideixen(a, b) {
             const ta = normalitzarNomRival(a).split(' ').filter(Boolean), tb = normalitzarNomRival(b).split(' ').filter(Boolean);
             if (!ta.length || !tb.length) return false;
             const [curt, llarg] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
             return curt.every(p => llarg.includes(p));
+        }
+
+        function coincideixNom(a, b) {
+            if (rosterJugadors.length) {
+                const ja = jugadorPerNom(a), jb = jugadorPerNom(b);
+                if (ja && jb) return ja === jb;   // tots dos són a la plantilla: la plantilla decideix
+            }
+            return paraulesCoincideixen(a, b);
         }
 
         function nomCurt(nom) { return String(nom).trim().split(/\s+/).slice(0, 2).join(' '); }
@@ -3532,7 +3598,7 @@ async function eliminarResumPartit() {
             // Vista per jugador: subtotal per persona, de qui deu més a qui deu menys
             const grups = {};
             multesCache.forEach(m => {
-                const clau = (m.nom_jugador || '').trim();
+                const clau = nomOficial(m.nom_jugador);
                 if (!grups[clau]) grups[clau] = { nom: clau, total: 0, multes: [] };
                 grups[clau].total += parseFloat(m.import) || 0;
                 grups[clau].multes.push(m);
@@ -3598,7 +3664,7 @@ async function eliminarResumPartit() {
                 if (!multesCache.length) { detall.innerHTML = '<div class="dada-linia"><span>Sancions</span><span>Cap de moment</span></div>'; }
                 else {
                     const perJugador = {};
-                    multesCache.forEach(m => { perJugador[m.nom_jugador] = (perJugador[m.nom_jugador] || 0) + (parseFloat(m.import) || 0); });
+                    multesCache.forEach(m => { const c = nomOficial(m.nom_jugador); perJugador[c] = (perJugador[c] || 0) + (parseFloat(m.import) || 0); });
                     const [nomTop, impTop] = Object.entries(perJugador).sort((a, b) => b[1] - a[1])[0];
                     detall.innerHTML = `<div class="dada-linia"><span>Sancions</span><span>${multesCache.length}</span></div>
                         <div class="dada-linia"><span>Més multat</span><span>${escapaHTML(nomCurt(nomTop))} · ${impTop.toFixed(0)} €</span></div>`;

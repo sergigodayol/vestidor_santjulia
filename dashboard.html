@@ -483,6 +483,27 @@
         .confirma-botons button { min-height: 44px; padding: 0 1.1rem; border-radius: var(--r-sm); font-weight: 700; cursor: pointer; border: 1px solid var(--border-strong); background: transparent; color: var(--text); }
         .confirma-botons .confirma-si { background: var(--primary); border-color: var(--primary); color: #fff; }
         .confirma-botons .confirma-si.perill { background: var(--danger-solid); border-color: var(--danger-solid); }
+            /* ===== Utilitats i patrons que es repetien com a estil en línia ===== */
+        .titol-subseccio { font-size: var(--fs-md); margin: 0 0 1rem 0; display: flex; align-items: center; gap: 9px; font-weight: 600; }
+        .text-intro { color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.5rem; margin-top: -0.5rem; }
+        .text-intro-sm { color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.2rem; margin-top: -0.5rem; }
+        .etiqueta-or { display: block; color: var(--gold); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+        .msg-estat { text-align: center; display: none; font-weight: bold; margin-top: 0.8rem; font-size: var(--fs-md); }
+        .msg-estat-lg { text-align: center; display: none; margin-top: 1rem; font-weight: bold; }
+        .text-suau { color: var(--text-muted); font-size: var(--fs-sm); }
+        .fila-base { display: flex; align-items: baseline; gap: 6px; }
+        .btn-compacte { padding: 0.4rem 0.8rem; font-size: var(--fs-md); }
+        .cel-cap { padding: 8px 4px; text-align: center; }
+        .cel-cos { padding: 10px 4px; text-align: center; }
+        .fs-md { font-size: var(--fs-md); }
+        .mb-12 { margin-bottom: 1.2rem; }
+        .text-centre { text-align: center; }
+        .fw-b { font-weight: bold; }
+        .c-danger { color: var(--danger); }
+        .c-apagat { color: var(--text-muted); }
+        .c-warning { color: var(--warning); }
+        .c-gold { color: var(--gold); }
+        .c-soft { color: var(--text-soft); }
     </style>
 </head>
 <body>
@@ -581,7 +602,7 @@
                             <span id="txt-jornada-jugador-titulo" style="font-weight:800; color:var(--primary); margin-left:5px;">-</span>
                         </div>
                     </div>
-                    <p style="color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.5rem; margin-top:-0.5rem;">Marca el resultat de cada partit. El <strong style="color:var(--gold);">Partit 10 és de resultat exacte</strong> i val més punts si l'encertes!</p>
+                    <p class="text-intro">Marca el resultat de cada partit. El <strong style="color:var(--gold);">Partit 10 és de resultat exacte</strong> i val més punts si l'encertes!</p>
                     
                     <div id="lista-partidos">
                         <script>
@@ -589,7 +610,7 @@
                                 if (i === 10) {
                                     document.write(`
                                         <div class="partido-fila" data-partido="p10">
-                                            <span class="equipos">Partit 10 <span style="display:block; color:var(--gold); font-size:var(--fs-xs); font-weight:700; text-transform:uppercase; letter-spacing:0.4px; margin-top:2px;">Resultat exacte</span></span>
+                                            <span class="equipos">Partit 10 <span class="etiqueta-or">Resultat exacte</span></span>
                                             <div class="marcador-exacte">
                                                 <input type="number" min="0" max="20" class="input-marcador" id="p10-local" oninput="marcarExacte()">
                                                 <span class="separador-marcador">-</span>
@@ -615,7 +636,7 @@
                     <button id="btn-guardar-porra" onclick="guardarQuiniela()" class="btn-cta btn-cta-success" style="margin-top: 2rem; width: 100%; padding: 0.95rem; font-size: var(--fs-md);">
                         Desar la Quiniela
                     </button>
-                    <p id="msg-quiniela" style="text-align:center; display:none; margin-top: 1rem; font-weight: bold;"></p>
+                    <p id="msg-quiniela" class="msg-estat-lg"></p>
                 </div>
             </div>
 
@@ -651,7 +672,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                     <h3><span class="card-icon icon-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Vota l'MVP de la Jornada <span id="txt-jornada-mvp-titulo" style="color:var(--warning)">-</span></h3>
                 </div>
-                <p style="color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.2rem; margin-top:-0.5rem;">Selecciona a la llista el company que creus que ha estat el millor del partit passat.</p>
+                <p class="text-intro-sm">Selecciona a la llista el company que creus que ha estat el millor del partit passat.</p>
                 
                 <select id="select-nom-mvp" class="select-text-mvp">
                     <option value="">-- Tria un jugador registrat --</option>
@@ -660,7 +681,7 @@
                 <button onclick="guardarVotMVP()" class="btn-cta btn-cta-gold" style="width: 100%; padding: 0.85rem;">
                     Enviar el meu vot MVP
                 </button>
-                <p id="msg-mvp-votacio" style="text-align:center; display:none; margin-top: 1rem; font-weight: bold;"></p>
+                <p id="msg-mvp-votacio" class="msg-estat-lg"></p>
             </div>
 
             <div class="card">
@@ -703,7 +724,7 @@
         <div id="tab-entrenos" class="tab-content">
             <div class="card">
                 <h3><span class="card-icon icon-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span> Lliga d'Entrenaments (Global)</h3>
-                <p style="color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.5rem; margin-top:-0.5rem;">Classificació global de punts d'entreno.</p>
+                <p class="text-intro">Classificació global de punts d'entreno.</p>
                 <div id="tabla-ranking-entrenos-full">Carregant el rànquing complet...</div>
             </div>
         </div>
@@ -717,7 +738,7 @@
             <div id="sub-lliga" class="sub-tab-content-stats">
                 <div class="card">
                     <h3><span class="card-icon icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span> Estadístiques Oficials - Temporada 26/27</h3>
-                    <p style="color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.5rem; margin-top:-0.5rem;">Dades generals obtingudes directament del sistema de control de l'equip.</p>
+                    <p class="text-intro">Dades generals obtingudes directament del sistema de control de l'equip.</p>
                     <div id="tabla-stats-lliga">Carregant estadístiques des de Google Sheets...</div>
                 </div>
             </div>
@@ -725,7 +746,7 @@
             <div id="sub-historic" class="sub-tab-content-stats" style="display:none;">
                 <div class="card">
                     <h3><span class="card-icon icon-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span> Històric Acumulat del Vestidor</h3>
-                    <p style="color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.5rem; margin-top:-0.5rem;">Trajectòria global filtrada exclusivament per als membres actius de la plantilla actual.</p>
+                    <p class="text-intro">Trajectòria global filtrada exclusivament per als membres actius de la plantilla actual.</p>
                     <div id="tabla-stats-historic">Carregant historial des de Google Sheets...</div>
                 </div>
             </div>
@@ -739,7 +760,7 @@
 
             <div class="card">
                 <h3><span class="card-icon icon-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span> Llista de Sancions</h3>
-                <p style="color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.2rem; margin-top:-0.5rem;">Consulta aquí les multes vigents al vestidor.</p>
+                <p class="text-intro-sm">Consulta aquí les multes vigents al vestidor.</p>
                 <div class="tarifario-lista">
                     <div class="tarifa-item">
                         <span class="tarifa-concepto">⏰ Arribar tard a un entreno sense avisar <em>(a partir de les 19:46)</em></span>
@@ -793,15 +814,15 @@
 
             <div id="fisio-gestio" class="card" style="display:none; border:1px solid rgba(239,68,68,0.35);">
                 <h3 style="margin-bottom:0.6rem;">⚙️ Obrir una sessió de fisio</h3>
-                <label style="font-size:var(--fs-sm); color:var(--text-muted);">Dia</label>
+                <label class="text-suau">Dia</label>
                 <input type="date" id="fisio-nova-data" class="input-text-mvp">
                 <div style="display:flex; gap:10px;">
                     <div style="flex:1;">
-                        <label style="font-size:var(--fs-sm); color:var(--text-muted);">Comença a les</label>
+                        <label class="text-suau">Comença a les</label>
                         <input type="time" id="fisio-nova-inici" class="input-text-mvp" value="17:40" step="300" oninput="previsioFisio()">
                     </div>
                     <div style="flex:1;">
-                        <label style="font-size:var(--fs-sm); color:var(--text-muted);">Acaba a les</label>
+                        <label class="text-suau">Acaba a les</label>
                         <input type="time" id="fisio-nova-fi" class="input-text-mvp" value="20:00" step="300" oninput="previsioFisio()">
                     </div>
                 </div>
@@ -818,27 +839,27 @@
                 <h3 id="admin-gestio-titol"><span class="card-icon icon-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span> <span id="admin-gestio-nom">Gestió</span></h3>
                 <p id="admin-gestio-desc" style="color: var(--text-muted); font-size:var(--fs-md); margin-top:-0.5rem; margin-bottom:1.5rem;">Eines de gestió de l'equip.</p>
                 
-                <div id="admin-card-entrenos" class="card" style="margin-bottom: 1.2rem;">
-                    <p style="font-size: var(--fs-md); margin: 0 0 1rem 0; display:flex; align-items:center; gap:9px; font-weight:600;"><span class="card-icon card-icon-sm icon-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span> Sumar Punts d'Entreno</p>
+                <div id="admin-card-entrenos" class="card mb-12" >
+                    <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span> Sumar Punts d'Entreno</p>
                     
                     <select id="select-admin-entreno-nom" class="input-admin-multa" style="background: rgba(0,0,0,0.35); color: white;">
                         <option value="">-- Selecciona el jugador (Equip Guanyador) --</option>
                     </select>
 
                     <button onclick="sumarPuntEntreno()" class="btn-cta" style="width:100%; padding:0.65rem; background-color:var(--info); color:#06222f;">Afegir +1 Punt</button>
-                    <p id="msg-admin-entreno" style="text-align:center; display:none; font-weight:bold; margin-top:0.8rem; font-size:var(--fs-md);"></p>
+                    <p id="msg-admin-entreno" class="msg-estat"></p>
                     <div id="admin-entreno-log" style="display:none; margin-top:1rem;"></div>
                 </div>
 
-                <div id="admin-card-cartellera" class="card" style="margin-bottom: 1.2rem;">
-                    <p style="font-size: var(--fs-md); margin: 0 0 1rem 0; display:flex; align-items:center; gap:9px; font-weight:600;"><span class="card-icon card-icon-sm icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span> Cartellera: Pròxim Partit</p>
+                <div id="admin-card-cartellera" class="card mb-12" >
+                    <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span> Cartellera: Pròxim Partit</p>
                     <input type="text" id="admin-input-partido-nombre" class="input-admin-multa" placeholder="Rival (opcional: surt sol del full de càlcul)">
                     <input type="text" id="admin-input-partido-detalles" class="input-admin-multa" placeholder="Horari i Lloc (Ex: Dissabte 16:00h | Municipal)">
                     <button onclick="actualizarCartelPartido()" class="btn-cta btn-cta-primary" style="width:100%; padding:0.65rem;">Publicar al Panell d'Inici</button>
                 </div>
 
-                <div id="admin-card-aniversaris" class="card" style="margin-bottom: 1.2rem;">
-                    <p style="font-size: var(--fs-md); margin: 0 0 1rem 0; display:flex; align-items:center; gap:9px; font-weight:600;"><span class="card-icon card-icon-sm icon-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M5 21V10a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11"/><path d="M3 21h18"/><path d="M5 14c1-1 2-1 3 0s2 1 3 0 2-1 3 0 2 1 3 0 2-1 3 0"/></svg></span> Afegir Aniversari / Pastes</p>
+                <div id="admin-card-aniversaris" class="card mb-12" >
+                    <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M5 21V10a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11"/><path d="M3 21h18"/><path d="M5 14c1-1 2-1 3 0s2 1 3 0 2-1 3 0 2 1 3 0 2-1 3 0"/></svg></span> Afegir Aniversari / Pastes</p>
                     <input type="text" id="admin-aniversario-nom" class="input-admin-multa" placeholder="Nom complet del jugador">
                     <input type="date" id="admin-aniversario-data" class="input-admin-multa">
                     <button onclick="crearAniversarioManual()" class="btn-cta btn-cta-gold" style="width:100%; padding:0.65rem;">Registrar Aniversari</button>
@@ -859,8 +880,8 @@
                     <div id="llista-pendents-quiniela" style="margin-top: 1rem; text-align: left; border-top: 1px dashed var(--border); padding-top: 1rem;"></div>
                 </div>
 
-                <div id="admin-card-partits" class="card" style="margin-bottom: 1.2rem;">
-                    <p style="font-size: var(--fs-md); margin: 0 0 1rem 0; display:flex; align-items:center; gap:9px; font-weight:600;"><span class="card-icon card-icon-sm icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span> Partits de la Jornada <span id="txt-jornada-admin-partits" style="color:var(--primary)">-</span></p>
+                <div id="admin-card-partits" class="card mb-12" >
+                    <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span> Partits de la Jornada <span id="txt-jornada-admin-partits" style="color:var(--primary)">-</span></p>
                     <p style="color:var(--text-muted); font-size:var(--fs-sm); margin-top:-0.6rem; margin-bottom:1rem;">Escriu els 10 partits en ordre (Ex: "CF Sant Julià - UD Taradell"). El Partit 10 sempre és de resultat exacte i val més punts.</p>
                     <div id="admin-inputs-partits">
                         <script>
@@ -871,7 +892,7 @@
                         </script>
                     </div>
                     <button onclick="guardarPartitsJornada()" class="btn-cta btn-cta-primary" style="width:100%; padding:0.65rem; margin-top:0.2rem;">Desar Partits d'aquesta Jornada</button>
-                    <p id="msg-admin-partits" style="text-align:center; display:none; font-weight:bold; margin-top:0.8rem; font-size:var(--fs-md);"></p>
+                    <p id="msg-admin-partits" class="msg-estat"></p>
                 </div>
                 <div id="admin-card-resums" class="card" style="margin-bottom:1.2rem;">
 
@@ -923,12 +944,12 @@
 
     <p
         id="msg-admin-resum"
-        style="text-align:center; display:none; font-weight:bold; margin-top:0.8rem; font-size:var(--fs-md);">
+        class="msg-estat">
     </p>
 
 </div>
-                <div id="admin-card-mvp" class="card" style="margin-bottom: 1.2rem;">
-                    <p style="font-size: var(--fs-md); margin: 0 0 1rem 0; display:flex; align-items:center; gap:9px; font-weight:600;"><span class="card-icon card-icon-sm icon-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Control de Votació MVP</p>
+                <div id="admin-card-mvp" class="card mb-12" >
+                    <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Control de Votació MVP</p>
                     <p style="color:var(--text-muted); font-size:var(--fs-sm); margin-top:-0.6rem; margin-bottom:1rem;">Independent de la quiniela. Escriu una etiqueta (Ex: "Jornada 12" o "Amistós Platja d'Aro") i obre la votació quan vulguis.</p>
                     <input type="text" id="admin-mvp-etiqueta" class="input-admin-multa" placeholder="Etiqueta del partit (Ex: Amistós Platja d'Aro)">
                     <div style="display:flex; gap: 10px; justify-content: center; margin-bottom: 0.8rem;">
@@ -938,8 +959,8 @@
                     <p id="txt-estado-mvp-actual" style="font-size: var(--fs-sm); color: var(--warning); margin: 0; text-align:center;">Carregant estat...</p>
                 </div>
 
-                <div id="admin-card-multes" class="card" style="margin-bottom: 1.2rem;">
-                    <p style="font-size: var(--fs-md); margin: 0 0 1rem 0; display:flex; align-items:center; gap:9px; font-weight:600;"><span class="card-icon card-icon-sm icon-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span> Sancionar Jugador</p>
+                <div id="admin-card-multes" class="card mb-12" >
+                    <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span> Sancionar Jugador</p>
                     
                     <select id="select-admin-multa-nom" class="input-admin-multa" style="background: rgba(0,0,0,0.35); color: white;">
                         <option value="">-- Selecciona el jugador culpable --</option>
@@ -948,11 +969,11 @@
                     <input type="text" id="multa-motiu" class="input-admin-multa" placeholder="Motiu de la multa (Ex: Arribar tard)">
                     <input type="number" id="multa-import" class="input-admin-multa" placeholder="Import en euros (€) (Ex: 5)" min="1">
                     <button onclick="crearMultaManual()" class="btn-cta" style="width:100%; padding:0.65rem; background-color:var(--danger); color:white;">Aplicar Sanció</button>
-                    <p id="msg-admin-multa" style="text-align:center; display:none; font-weight:bold; margin-top:0.8rem; font-size:var(--fs-md);"></p>
+                    <p id="msg-admin-multa" class="msg-estat"></p>
                 </div>
                 
                 <div id="admin-card-resultats" class="card">
-                    <p style="font-size: var(--fs-md); margin: 0 0 1rem 0; display:flex; align-items:center; gap:9px; font-weight:600;"><span class="card-icon card-icon-sm icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span> Introduir Resultats Reals - Jornada <span id="txt-jornada-admin-evaluar" style="color:var(--danger)">-</span></p>
+                    <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span> Introduir Resultats Reals - Jornada <span id="txt-jornada-admin-evaluar" class="c-danger">-</span></p>
                     <p style="color:var(--text-muted); font-size:var(--fs-sm); margin:-0.4rem 0 1rem 0;">Si un partit s'ha suspès, marca <strong>Anul·lat</strong>: no compta per a ningú (ni suma ni resta punts).</p>
                     <div id="lista-admin-partidos">
                         <script>
@@ -960,7 +981,7 @@
                                 if (i === 10) {
                                     document.write(`
                                         <div class="partido-fila" data-admin-partido="p10">
-                                            <span class="equipos" style="font-size:var(--fs-md);">Partit 10 <span style="display:block; color:var(--gold); font-size:var(--fs-xs); font-weight:700; text-transform:uppercase; letter-spacing:0.4px; margin-top:2px;">Resultat exacte</span></span>
+                                            <span class="equipos fs-md" >Partit 10 <span class="etiqueta-or">Resultat exacte</span></span>
                                             <div class="marcador-exacte">
                                                 <button id="admin-p10-anulat" class="btn-pronostico btn-anulat" style="padding:0.4rem 0.6rem;" onclick="marcarAnulatP10Admin()">Anul·lat</button>
                                                 <input type="number" min="0" max="20" class="input-marcador" id="admin-p10-local" oninput="marcarExacteAdmin()">
@@ -972,11 +993,11 @@
                                 } else {
                                     document.write(`
                                         <div class="partido-fila" data-admin-partido="p${i}">
-                                            <span class="equipos" style="font-size:var(--fs-md);">Partit ${i}</span>
+                                            <span class="equipos fs-md" >Partit ${i}</span>
                                             <div class="botones-1x2">
-                                                <button class="btn-pronostico" style="padding:0.4rem 0.8rem; font-size:var(--fs-md);" onclick="marcarAdmin(this, '1')">1</button>
-                                                <button class="btn-pronostico" style="padding:0.4rem 0.8rem; font-size:var(--fs-md);" onclick="marcarAdmin(this, 'X')">X</button>
-                                                <button class="btn-pronostico" style="padding:0.4rem 0.8rem; font-size:var(--fs-md);" onclick="marcarAdmin(this, '2')">2</button>
+                                                <button class="btn-pronostico btn-compacte"  onclick="marcarAdmin(this, '1')">1</button>
+                                                <button class="btn-pronostico btn-compacte"  onclick="marcarAdmin(this, 'X')">X</button>
+                                                <button class="btn-pronostico btn-compacte"  onclick="marcarAdmin(this, '2')">2</button>
                                                 <button class="btn-pronostico btn-anulat" style="padding:0.4rem 0.6rem;" onclick="marcarAdmin(this, 'A')">Anul·lat</button>
                                             </div>
                                         </div>
@@ -1566,7 +1587,7 @@
                     <div><div class="perfil-titol" style="margin:0;">Entrenos</div></div>
                     <div style="font-family:'Oswald',sans-serif; font-weight:700; font-size:var(--fs-xl); color:var(--info);">${filaE ? `${filaE.puntos_totales} pts · ${idxE + 1}.º` : '-'}</div>
                 </div>
-                ${meves.length ? `<div class="perfil-titol">Multes</div>` + meves.map(m => `<div class="perfil-bloc" style="margin-top:0.4rem;"><span style="font-size:var(--fs-md);">${escapaHTML(m.motiu)}</span><strong style="color:var(--danger-light);">${(parseFloat(m.import) || 0).toFixed(0)} €</strong></div>`).join('') : ''}
+                ${meves.length ? `<div class="perfil-titol">Multes</div>` + meves.map(m => `<div class="perfil-bloc" style="margin-top:0.4rem;"><span class="fs-md">${escapaHTML(m.motiu)}</span><strong style="color:var(--danger-light);">${(parseFloat(m.import) || 0).toFixed(0)} €</strong></div>`).join('') : ''}
             `;
         }
 
@@ -1645,7 +1666,7 @@
             const fa = (iso) => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'ara mateix' : m < 60 ? `fa ${m} min` : m < 1440 ? `fa ${Math.round(m / 60)} h` : `fa ${Math.round(m / 1440)} d`; };
             cont.innerHTML = '<div style="font-size:var(--fs-xs); color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Últims punts</div>' +
                 data.map(f => `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid var(--border); font-size:var(--fs-sm);">
-                    <span><strong>${escapaHTML(f.nom_jugador)}</strong> <span style="color:var(--text-muted);">· ${escapaHTML(fa(f.creat))}${f.per ? ' · ' + escapaHTML(String(f.per).split('@')[0]) : ''}</span></span>
+                    <span><strong>${escapaHTML(f.nom_jugador)}</strong> <span class="c-apagat">· ${escapaHTML(fa(f.creat))}${f.per ? ' · ' + escapaHTML(String(f.per).split('@')[0]) : ''}</span></span>
                     <button type="button" data-id="${Number(f.id)}" onclick="desferPuntEntreno(this.dataset.id)" style="min-height:44px; padding:0 0.8rem; background:transparent; color:var(--text-muted); border:1px solid var(--border-strong); border-radius:var(--r-sm); cursor:pointer;">Desfés</button>
                 </div>`).join('');
             cont.style.display = 'block';
@@ -1724,13 +1745,13 @@
 
                 const filaJugador = document.querySelector(`#lista-partidos [data-partido="p${i}"] .equipos`);
                 if (filaJugador) {
-                    if (i === 10) { filaJugador.innerHTML = `${nom} <span style="display:block; color:var(--gold); font-size:var(--fs-xs); font-weight:700; text-transform:uppercase; letter-spacing:0.4px; margin-top:2px;">Resultat exacte</span>`; }
+                    if (i === 10) { filaJugador.innerHTML = `${nom} <span class="etiqueta-or">Resultat exacte</span>`; }
                     else { filaJugador.textContent = nom; }
                 }
 
                 const filaAdmin = document.querySelector(`#lista-admin-partidos [data-admin-partido="p${i}"] .equipos`);
                 if (filaAdmin) {
-                    if (i === 10) { filaAdmin.innerHTML = `${nom} <span style="display:block; color:var(--gold); font-size:var(--fs-xs); font-weight:700; text-transform:uppercase; letter-spacing:0.4px; margin-top:2px;">Resultat exacte</span>`; }
+                    if (i === 10) { filaAdmin.innerHTML = `${nom} <span class="etiqueta-or">Resultat exacte</span>`; }
                     else { filaAdmin.textContent = nom; }
                 }
 
@@ -2078,9 +2099,9 @@ function renderitzarPartitsResums() {
                     </div>
 
                     <div style="display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:10px;">
-                        <div style="text-align:center;">${partit.esLocal ? escutSantJuliaHTML(46) : escutRivalHTML(partit.rival, 46)}<div class="partit-nom">${equipLocal}</div></div>
+                        <div class="text-centre">${partit.esLocal ? escutSantJuliaHTML(46) : escutRivalHTML(partit.rival, 46)}<div class="partit-nom">${equipLocal}</div></div>
                         <div style="font-family:'Oswald',sans-serif; font-size:var(--fs-xl); font-weight:700; letter-spacing:1px; white-space:nowrap;">${resultat || 'VS'}</div>
-                        <div style="text-align:center;">${partit.esLocal ? escutRivalHTML(partit.rival, 46) : escutSantJuliaHTML(46)}<div class="partit-nom">${equipVisitant}</div></div>
+                        <div class="text-centre">${partit.esLocal ? escutRivalHTML(partit.rival, 46) : escutSantJuliaHTML(46)}<div class="partit-nom">${equipVisitant}</div></div>
                     </div>
                     ${golejadorsHTML(partit)}
 
@@ -2610,7 +2631,7 @@ async function eliminarResumPartit() {
             }).sort((a, b) => b.total - a.total);
 
             let html = `<div class="table-wrapper"><table><thead><tr><th>Jugador</th>`;
-            jornadesOrdenades.forEach(j => { html += `<th style="text-align:center;">J${j}</th>`; });
+            jornadesOrdenades.forEach(j => { html += `<th class="text-centre">J${j}</th>`; });
             html += `<th style="text-align:center; color:var(--gold);">Total</th></tr></thead><tbody>`;
 
             jugadorsOrdenats.forEach(jug => {
@@ -2884,10 +2905,10 @@ async function eliminarResumPartit() {
                         <div id="historial-rival-bloc" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border); text-align: center;">
                             <span style="font-size:var(--fs-sm); color:var(--primary); font-weight:800; letter-spacing:1px; text-transform:uppercase;">Històric des de 2011 vs ${filaRival[idxRival]}</span>
                             <div style="display: flex; justify-content: center; gap: 20px; margin-top: 10px; font-size: var(--fs-md);">
-                                <div><strong>${pjs}</strong> <span style="color:var(--text-muted); font-size:var(--fs-sm);">PJ</span></div>
-                                <div style="color:var(--success)"><strong>${v}</strong> <span style="color:var(--text-muted); font-size:var(--fs-sm);">V</span></div>
-                                <div style="color:var(--warning)"><strong>${e}</strong> <span style="color:var(--text-muted); font-size:var(--fs-sm);">E</span></div>
-                                <div style="color:var(--danger)"><strong>${d}</strong> <span style="color:var(--text-muted); font-size:var(--fs-sm);">D</span></div>
+                                <div><strong>${pjs}</strong> <span class="text-suau">PJ</span></div>
+                                <div style="color:var(--success)"><strong>${v}</strong> <span class="text-suau">V</span></div>
+                                <div style="color:var(--warning)"><strong>${e}</strong> <span class="text-suau">E</span></div>
+                                <div class="c-danger"><strong>${d}</strong> <span class="text-suau">D</span></div>
                             </div>
                             <div style="font-size: var(--fs-sm); color: var(--text-muted); margin-top: 6px; margin-bottom: 12px;">
                                 Gols: <span style="color:var(--text); font-weight:bold;">${gf}</span> favor / <span style="color:var(--text); font-weight:bold;">${gc}</span> contra
@@ -3047,9 +3068,9 @@ async function eliminarResumPartit() {
                         </div>
 
                         <div style="display:flex; flex-direction:column; gap: 5px;">
-                            ${p.gols.length > 0 ? `<div style="display:flex; align-items:baseline; gap: 6px;"><span style="font-size:var(--fs-md);">⚽</span> <span style="color:var(--text-soft); font-size: var(--fs-md); font-weight:600;">${p.gols.join(', ')}</span></div>` : ''}
-                            ${p.tg.length > 0 ? `<div style="display:flex; align-items:baseline; gap: 6px;"><span style="font-size:var(--fs-md);">🟨</span> <span style="color:var(--text-muted); font-size: var(--fs-sm);">${p.tg.join(', ')}</span></div>` : ''}
-                            ${p.tv.length > 0 ? `<div style="display:flex; align-items:baseline; gap: 6px;"><span style="font-size:var(--fs-md);">🟥</span> <span style="color:var(--danger); font-size: var(--fs-sm);">${p.tv.join(', ')}</span></div>` : ''}
+                            ${p.gols.length > 0 ? `<div class="fila-base"><span class="fs-md">⚽</span> <span style="color:var(--text-soft); font-size: var(--fs-md); font-weight:600;">${p.gols.join(', ')}</span></div>` : ''}
+                            ${p.tg.length > 0 ? `<div class="fila-base"><span class="fs-md">🟨</span> <span style="color:var(--text-muted); font-size: var(--fs-sm);">${p.tg.join(', ')}</span></div>` : ''}
+                            ${p.tv.length > 0 ? `<div class="fila-base"><span class="fs-md">🟥</span> <span style="color:var(--danger); font-size: var(--fs-sm);">${p.tv.join(', ')}</span></div>` : ''}
                             ${p.gols.length === 0 && p.tg.length === 0 && p.tv.length === 0 ? `<div style="color:var(--text-faint); font-style:italic; font-size: var(--fs-sm);">Sense registres individuals...</div>` : ''}
                         </div>
 
@@ -3117,8 +3138,8 @@ async function eliminarResumPartit() {
                 let nom = dadesPerfilsMapejades[q.id_jugador.trim().toLowerCase()] || q.id_jugador.split('@')[0];
                 let avatarHTML = getAvatar(nom, 24);
                 let linies = '';
-                for (let i=1; i<=10; i++) { const valorJugador = q[`p${i}`] ?? '-'; linies += `<div style="display:flex; justify-content:space-between; gap:8px; padding:2px 0;"><span style="color:var(--text-muted);">${nomPartit(numeroJornadaGlobal, i)}${etiquetaAnulat(numeroJornadaGlobal, i)}</span><strong style="${colorLiniaPronostic(numeroJornadaGlobal, i, q[`p${i}`])} white-space:nowrap;">${escapaHTML(valorJugador)}</strong></div>`; }
-                html += `<div class="card" style="margin-bottom:10px; font-size:var(--fs-md);"><p style="color:var(--success); font-weight:bold; margin:0 0 8px 0; display:flex; align-items:center; gap:8px;">${avatarHTML} ${nom}</p><div style="color:var(--text-muted);">${linies}</div></div>`;
+                for (let i=1; i<=10; i++) { const valorJugador = q[`p${i}`] ?? '-'; linies += `<div style="display:flex; justify-content:space-between; gap:8px; padding:2px 0;"><span class="c-apagat">${nomPartit(numeroJornadaGlobal, i)}${etiquetaAnulat(numeroJornadaGlobal, i)}</span><strong style="${colorLiniaPronostic(numeroJornadaGlobal, i, q[`p${i}`])} white-space:nowrap;">${escapaHTML(valorJugador)}</strong></div>`; }
+                html += `<div class="card" style="margin-bottom:10px; font-size:var(--fs-md);"><p style="color:var(--success); font-weight:bold; margin:0 0 8px 0; display:flex; align-items:center; gap:8px;">${avatarHTML} ${nom}</p><div class="c-apagat">${linies}</div></div>`;
             });
             listaCompanysEl.innerHTML = html;
         }
@@ -3270,8 +3291,8 @@ async function eliminarResumPartit() {
             let html = '';
             misQuinielas.forEach((q) => {
                 let linies = '';
-                for (let i=1; i<=10; i++) { const valorJugador = q[`p${i}`] ?? '-'; linies += `<div style="display:flex; justify-content:space-between; gap:8px; padding:2px 0;"><span style="color:var(--text-muted);">${nomPartit(q.jornada, i)}${etiquetaAnulat(q.jornada, i)}</span><strong style="${colorLiniaPronostic(q.jornada, i, q[`p${i}`])} white-space:nowrap;">${escapaHTML(valorJugador)}</strong></div>`; }
-                html += `<div class="card" style="background:#111827; margin-bottom:10px; font-size:var(--fs-md);"><p style="color:var(--primary); font-weight:bold; margin:0 0 8px 0;">Jornada ${q.jornada || 1}</p><div style="color:var(--text-muted);">${linies}</div></div>`;
+                for (let i=1; i<=10; i++) { const valorJugador = q[`p${i}`] ?? '-'; linies += `<div style="display:flex; justify-content:space-between; gap:8px; padding:2px 0;"><span class="c-apagat">${nomPartit(q.jornada, i)}${etiquetaAnulat(q.jornada, i)}</span><strong style="${colorLiniaPronostic(q.jornada, i, q[`p${i}`])} white-space:nowrap;">${escapaHTML(valorJugador)}</strong></div>`; }
+                html += `<div class="card" style="background:#111827; margin-bottom:10px; font-size:var(--fs-md);"><p style="color:var(--primary); font-weight:bold; margin:0 0 8px 0;">Jornada ${q.jornada || 1}</p><div class="c-apagat">${linies}</div></div>`;
             });
             historialEl.innerHTML = html;
         }
@@ -3516,7 +3537,7 @@ async function eliminarResumPartit() {
                                 <span class="medalla" style="width:25px;">${idx + 1}.º</span>
                                 ${getAvatar(g.nom, 28)}
                                 <div>
-                                    <strong style="font-size:var(--fs-md);">${escHTML(g.nom)}</strong>
+                                    <strong class="fs-md">${escHTML(g.nom)}</strong>
                                     <small>${g.multes.length} multa${g.multes.length === 1 ? '' : 's'}</small>
                                 </div>
                             </div>
@@ -3588,7 +3609,7 @@ async function eliminarResumPartit() {
                 const dadesGlobal = parsearCSV(csvGlobal);
 
                 if (dadesLliga.length === 0) {
-                    document.getElementById('tabla-stats-lliga').innerHTML = '<p style="color:var(--danger)">El full de càrrec ha retornat un fitxer buit.</p>';
+                    document.getElementById('tabla-stats-lliga').innerHTML = '<p class="c-danger">El full de càrrec ha retornat un fitxer buit.</p>';
                     return;
                 }
 
@@ -3600,7 +3621,7 @@ async function eliminarResumPartit() {
                 const idxTVL = headersLliga.indexOf('TV');
 
                 if (idxJugadorL === -1) {
-                    document.getElementById('tabla-stats-lliga').innerHTML = `<p style="color:var(--danger)">Error: No s'ha trobat la columna 'JUGADOR'. Revisa les capçaleres de l'Excel.</p>`;
+                    document.getElementById('tabla-stats-lliga').innerHTML = `<p class="c-danger">Error: No s'ha trobat la columna 'JUGADOR'. Revisa les capçaleres de l'Excel.</p>`;
                     return;
                 }
 
@@ -3611,10 +3632,10 @@ async function eliminarResumPartit() {
                         <thead>
                             <tr style="border-bottom: 2px solid var(--border); color: var(--primary);">
                                 <th style="padding: 8px 4px;">JUGADOR</th>
-                                <th style="padding: 8px 4px; text-align:center;">PJ</th>
-                                <th style="padding: 8px 4px; text-align:center; color:var(--warning);">GOLS</th>
-                                <th style="padding: 8px 4px; text-align:center; color:var(--gold);">TG</th>
-                                <th style="padding: 8px 4px; text-align:center; color:var(--danger);">TV</th>
+                                <th class="cel-cap">PJ</th>
+                                <th class="cel-cap c-warning">GOLS</th>
+                                <th class="cel-cap c-gold">TG</th>
+                                <th class="cel-cap c-danger">TV</th>
                             </tr>
                         </thead>
                         <tbody>`;
@@ -3643,10 +3664,10 @@ async function eliminarResumPartit() {
                     htmlLliga += `
                         <tr style="border-bottom: 1px solid var(--border); background-color: rgba(255,255,255, 0.01)">
                             <td style="padding: 10px 4px; font-weight:bold; color:var(--text); max-width: 140px; white-space: normal; line-height: 1.2; word-wrap: break-word;">${nom}</td>
-                            <td style="padding: 10px 4px; text-align:center; color:var(--text-soft);">${pj}</td>
-                            <td style="padding: 10px 4px; text-align:center; font-weight:bold; color:var(--warning);">${gols}</td>
-                            <td style="padding: 10px 4px; text-align:center; color:var(--gold);">${tg}</td>
-                            <td style="padding: 10px 4px; text-align:center; color:var(--danger);">${tv}</td>
+                            <td class="cel-cos c-soft">${pj}</td>
+                            <td class="cel-cos c-warning fw-b">${gols}</td>
+                            <td class="cel-cos c-gold">${tg}</td>
+                            <td class="cel-cos c-danger">${tv}</td>
                         </tr>`;
                 }
                 htmlLliga += `</tbody></table></div>`;
@@ -3665,10 +3686,10 @@ async function eliminarResumPartit() {
                         <thead>
                             <tr style="border-bottom: 2px solid var(--border); color: var(--success);">
                                 <th style="padding: 8px 4px;">JUGADOR</th>
-                                <th style="padding: 8px 4px; text-align:center;">PJ</th>
-                                <th style="padding: 8px 4px; text-align:center; color:var(--warning);">GOLS</th>
-                                <th style="padding: 8px 4px; text-align:center; color:var(--gold);">TG</th>
-                                <th style="padding: 8px 4px; text-align:center; color:var(--danger);">TV</th>
+                                <th class="cel-cap">PJ</th>
+                                <th class="cel-cap c-warning">GOLS</th>
+                                <th class="cel-cap c-gold">TG</th>
+                                <th class="cel-cap c-danger">TV</th>
                             </tr>
                         </thead>
                         <tbody>`;
@@ -3690,10 +3711,10 @@ async function eliminarResumPartit() {
                         htmlHistoric += `
                             <tr style="border-bottom: 1px solid var(--border); background-color: rgba(255,255,255, 0.01)">
                                 <td style="padding: 10px 4px; font-weight:bold; color:var(--text); max-width: 140px; white-space: normal; line-height: 1.2; word-wrap: break-word;">${nomG}</td>
-                                <td style="padding: 10px 4px; text-align:center; color:var(--text-soft);">${pjG}</td>
-                                <td style="padding: 10px 4px; text-align:center; font-weight:bold; color:var(--warning);">${golsG}</td>
-                                <td style="padding: 10px 4px; text-align:center; color:var(--gold);">${tgG}</td>
-                                <td style="padding: 10px 4px; text-align:center; color:var(--danger);">${tvG}</td>
+                                <td class="cel-cos c-soft">${pjG}</td>
+                                <td class="cel-cos c-warning fw-b">${golsG}</td>
+                                <td class="cel-cos c-gold">${tgG}</td>
+                                <td class="cel-cos c-danger">${tvG}</td>
                             </tr>`;
                     }
                 }
@@ -3707,7 +3728,7 @@ async function eliminarResumPartit() {
 
             } catch (error) {
                 console.error("Error carregant fulls:", error);
-                document.getElementById('tabla-stats-lliga').innerHTML = '<p style="color:var(--danger)">Error de connexió amb Google Drive.</p>';
+                document.getElementById('tabla-stats-lliga').innerHTML = '<p class="c-danger">Error de connexió amb Google Drive.</p>';
             }
         }
 

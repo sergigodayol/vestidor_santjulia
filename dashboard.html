@@ -805,8 +805,8 @@
 
         <div id="tab-gestio" class="tab-content">
             <div class="card" style="border: 1px solid rgba(239, 68, 68, 0.35); background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0) 45%), rgba(239, 68, 68, 0.04);">
-                <h3 id="admin-gestio-titol"><span class="card-icon icon-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span> Panell de Control Secret (Admin)</h3>
-                <p id="admin-gestio-desc" style="color: var(--text-muted); font-size:var(--fs-md); margin-top:-0.5rem; margin-bottom:1.5rem;">Aquesta pantalla només la pots veure tu, Sergi.</p>
+                <h3 id="admin-gestio-titol"><span class="card-icon icon-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span> <span id="admin-gestio-nom">Gestió</span></h3>
+                <p id="admin-gestio-desc" style="color: var(--text-muted); font-size:var(--fs-md); margin-top:-0.5rem; margin-bottom:1.5rem;">Eines de gestió de l'equip.</p>
                 
                 <div id="admin-card-entrenos" class="card" style="margin-bottom: 1.2rem;">
                     <p style="font-size: var(--fs-md); margin: 0 0 1rem 0; display:flex; align-items:center; gap:9px; font-weight:600;"><span class="card-icon card-icon-sm icon-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span> Sumar Punts d'Entreno</p>
@@ -3735,8 +3735,13 @@ async function eliminarResumPartit() {
                         `);
                     }
 
+                    if (isMainAdmin) {
+                        document.getElementById('admin-gestio-nom').textContent = "Panell de Control Secret (Admin)";
+                        document.getElementById('admin-gestio-desc').textContent = "Aquesta pantalla només la pots veure tu, Sergi.";
+                    }
+
                     if (isEntrenador && !isMainAdmin) {
-                        document.getElementById('admin-gestio-titol').textContent = "🏃‍♂️ Panell Tècnic";
+                        document.getElementById('admin-gestio-nom').textContent = "🏃‍♂️ Panell Tècnic";
                         document.getElementById('admin-gestio-desc').textContent = "Aquesta pantalla és per gestionar en directe els punts dels entrenaments i les multes.";
                         document.getElementById('admin-card-cartellera').style.display = 'none';
                         document.getElementById('admin-card-aniversaris').style.display = 'none';

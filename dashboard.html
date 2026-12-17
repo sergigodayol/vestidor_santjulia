@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
     <script src="vendor/supabase-js-2.120.1.js"></script>
+    <script src="config.js"></script>
     
     <style>
         :root {
@@ -486,7 +487,7 @@
             <span id="avatar-usuario-header"></span>
             <div>
                 <h1 id="saludo-usuario">Carregant el vestidor...</h1>
-                <p class="eyebrow">CF Sant Julià - Temporada 26/27</p>
+                <p class="eyebrow">CF Sant Julià - Temporada <span data-temporada>26/27</span></p>
             </div>
         </div>
     </header>
@@ -1482,8 +1483,8 @@
         let statsPartitsJugadorsCache = null;
         async function carregarStatsPartitsJugadors() {
             if (statsPartitsJugadorsCache) return statsPartitsJugadorsCache;
-            const sheetId = '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo';
-            const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=T%2026-27`);
+            const sheetId = CONFIG.SHEET_ID;
+            const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`);
             const dades = parsearCSV(await res.text());
             const h = dades[0].map(x => x.trim().toUpperCase());
             const iN = h.indexOf('JUGADOR'), iPJ = h.indexOf('PARTITS JUGATS'), iG = h.indexOf('GOLS'), iTG = h.indexOf('TG'), iTV = h.indexOf('TV');
@@ -1539,7 +1540,7 @@
                     </div>
                     <div class="perfil-estripes"></div>
                 </div>
-                <div class="perfil-titol">Temporada 26-27</div>
+                <div class="perfil-titol">Temporada ${CONFIG.TEMPORADA}</div>
                 <div class="perfil-graella">${graella}</div>
                 <div class="perfil-bloc">
                     <div><div class="perfil-titol" style="margin:0;">Quiniela</div><div style="font-size:var(--fs-sm); color:var(--text-muted); margin-top:3px;">${filaQ ? `${filaQ.plens || 0} plens · ${filaQ.encerts_p10 || 0} encerts p10` : 'Sense dades encara'}</div></div>
@@ -1757,7 +1758,7 @@ async function carregarPartitsResums() {
         </p>
     `;
 
-    const sheetId = '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo';
+    const sheetId = CONFIG.SHEET_ID;
 
     try {
 
@@ -1766,7 +1767,7 @@ async function carregarPartitsResums() {
         // ----------------------------------------------------
 
         const url =
-            `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=T%2026-27`;
+            `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`;
 
         const res = await fetch(url);
         const csv = await res.text();
@@ -2255,13 +2256,12 @@ async function carregarJornadesAdminResums() {
 
     if (!select) return;
 
-    const sheetId =
-        '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo';
+    const sheetId = CONFIG.SHEET_ID;
 
     try {
 
         const url =
-            `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=T%2026-27`;
+            `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`;
 
         const res = await fetch(url);
         const csv = await res.text();
@@ -2752,8 +2752,8 @@ async function eliminarResumPartit() {
 
         // Primer partit de la T 26-27 que encara no té resultat
         async function obtenirProximPartit() {
-            const sheetId = '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo';
-            const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=T%2026-27`);
+            const sheetId = CONFIG.SHEET_ID;
+            const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`);
             const dades = parsearCSV(await res.text());
             if (!dades || dades.length < 2) return null;
             const h = dades[0].map(x => x.trim().toUpperCase());
@@ -2813,7 +2813,7 @@ async function eliminarResumPartit() {
             const rivalNet = normalitzarNomRival(partRival);
             if (!rivalNet) return;
 
-            const sheetId = '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo';
+            const sheetId = CONFIG.SHEET_ID;
             const urlRivals = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=RIVALS%20(GLOBALS)`;
 
             try {
@@ -2913,12 +2913,8 @@ async function eliminarResumPartit() {
             btn.disabled = true;
             btn.style.opacity = '0.7';
 
-            const sheetId = '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo';
-            const temporades = [
-                'T 11-12', 'T 12-13', 'T 13-14', 'T 14-15', 'T 15-16', 
-                'T 16-17', 'T 17-18', 'T 18-19', 'T 19-20', 'T 20-21', 
-                'T 21-22', 'T 22-23', 'T 23-24', 'T 24-25', 'T 25-26', 'T 26-27'
-            ];
+            const sheetId = CONFIG.SHEET_ID;
+            const temporades = CONFIG.TEMPORADES_HISTORIC;
 
             let partitsTrobats = [];
 
@@ -3562,8 +3558,8 @@ async function eliminarResumPartit() {
         }
 
         async function cargarEstadisticas() {
-            const sheetId = '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo';
-            const urlLliga = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=T%2026-27`;
+            const sheetId = CONFIG.SHEET_ID;
+            const urlLliga = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`;
             const urlGlobal = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=JUGADORS%20(GLOBALS)`;
 
             try {

@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accés Vestidor - CF Sant Julià</title>
     <script src="vendor/supabase-js-2.120.1.js"></script>
+    <script src="config.js"></script>
     <style>
         body {
             font-family: system-ui, -apple-system, sans-serif;
@@ -84,7 +85,7 @@
 
     <div class="login-card">
         <h2>Vestidor Digital</h2>
-        <p>CF Sant Julià - Temporada 26/27</p>
+        <p>CF Sant Julià - Temporada <span data-temporada>26/27</span></p>
 
         <form id="form-login" onsubmit="enviarFormulari(event)">
         <!-- CAMPS D'ACCÉS -->

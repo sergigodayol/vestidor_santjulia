@@ -815,6 +815,7 @@
 
                     <button onclick="sumarPuntEntreno()" class="btn-cta" style="width:100%; padding:0.65rem; background-color:var(--info); color:#06222f;">Afegir +1 Punt</button>
                     <p id="msg-admin-entreno" style="text-align:center; display:none; font-weight:bold; margin-top:0.8rem; font-size:var(--fs-md);"></p>
+                    <div id="admin-entreno-log" style="display:none; margin-top:1rem;"></div>
                 </div>
 
                 <div id="admin-card-cartellera" class="card" style="margin-bottom: 1.2rem;">
@@ -1593,24 +1594,51 @@
         async function sumarPuntEntreno() {
             const nom = document.getElementById('select-admin-entreno-nom').value;
             const msgEl = document.getElementById('msg-admin-entreno');
-            if(!nom) { msgEl.style.color='var(--danger)'; msgEl.textContent='Selecciona un jugador.'; msgEl.style.display='block'; return; }
+            const mostra = (txt, color) => { msgEl.style.color = color; msgEl.textContent = txt; msgEl.style.display = 'block'; };
+            if(!nom) { mostra('Selecciona un jugador.', 'var(--danger)'); return; }
 
-            const { data: filaRank } = await clienteSupabase.from('punts_entreno').select('*').eq('nom_jugador', nom).maybeSingle();
-            let puntsActuals = filaRank ? filaRank.puntos_totales : 0;
+            // Camí segur: la base de dades suma el punt de forma atòmica i el deixa registrat (supabase_entrenos.sql)
+            let error = null;
+            const r = await clienteSupabase.rpc('sumar_punt_entreno', { p_nom: nom });
+            if (r.error && r.error.code === 'PGRST202') {
+                // La funció encara no existeix: camí antic (pot perdre un punt si dos gestors sumen alhora)
+                const { data: filaRank } = await clienteSupabase.from('punts_entreno').select('*').eq('nom_jugador', nom).maybeSingle();
+                const puntsActuals = filaRank ? filaRank.puntos_totales : 0;
+                ({ error } = await clienteSupabase.from('punts_entreno').upsert({ nom_jugador: nom, puntos_totales: puntsActuals + 1 }, { onConflict: 'nom_jugador' }));
+            } else { error = r.error; }
 
-            const { error } = await clienteSupabase.from('punts_entreno').upsert({ nom_jugador: nom, puntos_totales: puntsActuals + 1 }, { onConflict: 'nom_jugador' });
+            if (error) { mostra('No s\'ha pogut afegir el punt: ' + (error.message || 'error'), 'var(--danger)'); return; }
+            mostra('Punt afegit a ' + nom + ' ✅', 'var(--success)');
+            document.getElementById('select-admin-entreno-nom').value = '';
+            cargarRankingEntrenosInicio();
+            if(document.getElementById('tab-entrenos').classList.contains('active')) { cargarRankingEntrenosFull(); }
+            cargarLogEntrenos();
+            setTimeout(() => { msgEl.style.display = 'none'; }, 2500);
+        }
 
-            if(!error) {
-                msgEl.style.color = 'var(--success)';
-                msgEl.textContent = 'Punt afegit correctament! ✅';
-                msgEl.style.display = 'block';
-                document.getElementById('select-admin-entreno-nom').value = '';
-                cargarRankingEntrenosInicio();
-                if(document.getElementById('tab-entrenos').classList.contains('active')) {
-                    cargarRankingEntrenosFull();
-                }
-                setTimeout(() => { msgEl.style.display = 'none'; }, 2500);
-            }
+        // Últims punts d'entreno (només gestors) amb opció de desfer
+        async function cargarLogEntrenos() {
+            const cont = document.getElementById('admin-entreno-log');
+            if (!cont || rolUsuari === null) return;
+            const { data, error } = await clienteSupabase.from('punts_entreno_log').select('*').eq('desfet', false).order('creat', { ascending: false }).limit(6);
+            if (error || !Array.isArray(data)) { cont.style.display = 'none'; return; }   // taula encara no creada
+            if (data.length === 0) { cont.style.display = 'none'; return; }
+            const fa = (iso) => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'ara mateix' : m < 60 ? `fa ${m} min` : m < 1440 ? `fa ${Math.round(m / 60)} h` : `fa ${Math.round(m / 1440)} d`; };
+            cont.innerHTML = '<div style="font-size:var(--fs-xs); color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Últims punts</div>' +
+                data.map(f => `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid var(--border); font-size:var(--fs-sm);">
+                    <span><strong>${escapaHTML(f.nom_jugador)}</strong> <span style="color:var(--text-muted);">· ${escapaHTML(fa(f.creat))}${f.per ? ' · ' + escapaHTML(String(f.per).split('@')[0]) : ''}</span></span>
+                    <button type="button" data-id="${Number(f.id)}" onclick="desferPuntEntreno(this.dataset.id)" style="min-height:44px; padding:0 0.8rem; background:transparent; color:var(--text-muted); border:1px solid var(--border-strong); border-radius:var(--r-sm); cursor:pointer;">Desfés</button>
+                </div>`).join('');
+            cont.style.display = 'block';
+        }
+        async function desferPuntEntreno(id) {
+            if (!(await confirmar('Vols desfer aquest punt d\'entreno?', { ok: 'Desfés', perill: true }))) return;
+            const { error } = await clienteSupabase.rpc('desfer_punt_entreno', { p_id: Number(id) });
+            if (error) { avis('No s\'ha pogut desfer: ' + (error.message || 'error'), 'error'); return; }
+            avis('Punt desfet');
+            cargarRankingEntrenosInicio();
+            if(document.getElementById('tab-entrenos').classList.contains('active')) { cargarRankingEntrenosFull(); }
+            cargarLogEntrenos();
         }
 
         async function cargarCalendariAniversaris() {
@@ -3689,6 +3717,7 @@ async function eliminarResumPartit() {
                 const isEntrenador = (rolUsuari === 'tecnic');
 
                 if(isMainAdmin || isEntrenador) {
+                    cargarLogEntrenos();
                                         if(!document.getElementById('btn-gestio-admin')) {
                         document.getElementById('barra-inferior').insertAdjacentHTML('beforeend', `
                             <button id="btn-gestio-barra" class="nav-btn" data-tab="gestio" style="color: var(--danger);" onclick="cambiarPestaña('gestio', this)">

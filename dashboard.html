@@ -977,6 +977,12 @@
                     <p class="text-suau" id="admin-noms-text"></p>
                 </div>
 
+                <div id="admin-card-copia" class="card mb-12">
+                    <p class="titol-subseccio">💾 Còpia de seguretat</p>
+                    <p class="text-suau" style="margin-bottom:0.8rem;">Descarrega un fitxer amb totes les dades de l'app (quinieles, classificació, multes, entrenos, jugadors...). Conté correus: guarda'l en un lloc privat.</p>
+                    <button class="btn-cta btn-accio" style="width:100%; padding:0.65rem;" onclick="descarregarCopia()">Descarregar còpia (JSON)</button>
+                </div>
+
                 <div id="admin-card-resultats" class="card">
                     <p class="titol-subseccio"><span class="card-icon card-icon-sm icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span> Introduir Resultats Reals - Jornada <span id="txt-jornada-admin-evaluar" class="c-danger">-</span></p>
                     <p style="color:var(--text-muted); font-size:var(--fs-sm); margin:-0.4rem 0 1rem 0;">Si un partit s'ha suspès, marca <strong>Anul·lat</strong>: no compta per a ningú (ni suma ni resta punts).</p>
@@ -1490,6 +1496,34 @@
             }
             memoJugadorPerNom.set(k, trobat);
             return trobat;
+        }
+
+        // Còpia de seguretat: baixa totes les taules de l'app a un fitxer JSON (només admin)
+        const TAULES_COPIA = ['perfils', 'jugadors', 'gestors', 'quinieles', 'resultados_reales', 'classificacio_quiniela', 'punts_jornada_quiniela',
+            'partits_jornada', 'estado_porra', 'estado_mvp', 'vots_mvp', 'multas', 'aniversaris', 'punts_entreno', 'punts_entreno_log',
+            'fisio_sessions', 'fisio_reserves', 'cartell_partit'];
+
+        async function descarregarCopia() {
+            if (rolUsuari !== 'admin') { avis("Només l'administrador pot fer la còpia.", 'error'); return; }
+            const copia = { app: 'Vestidor CF Sant Julià', generat: new Date().toISOString(), taules: {} };
+            let total = 0; const sense = [];
+            for (const t of TAULES_COPIA) {
+                let files = [], error = null;
+                for (let des = 0; ; des += 1000) {              // el servidor dóna com a molt 1000 files per petició
+                    const { data, error: err } = await clienteSupabase.from(t).select('*').range(des, des + 999);
+                    if (err) { error = err.message || String(err.code || 'error'); break; }
+                    files = files.concat(data || []);
+                    if (!data || data.length < 1000) break;
+                }
+                if (error) { copia.taules[t] = { error }; sense.push(t); } else { copia.taules[t] = files; total += files.length; }
+            }
+            const dia = new Date().toISOString().slice(0, 10);
+            const blob = new Blob([JSON.stringify(copia, null, 1)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `vestidor-copia-${dia}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            avis(`Còpia descarregada: ${total} registres de ${TAULES_COPIA.length - sense.length} taules.` + (sense.length ? ` No s'han pogut llegir: ${sense.join(', ')}.` : ''), sense.length ? 'error' : 'ok');
         }
 
         // Només per a l'admin: noms de multes, entrenos i aniversaris que no corresponen a cap jugador de la plantilla
@@ -3861,6 +3895,7 @@ async function eliminarResumPartit() {
                         document.getElementById('admin-card-aniversaris').style.display = 'none';
                         document.getElementById('admin-card-lock').style.display = 'none';
                         document.getElementById('admin-card-partits').style.display = 'none';
+                        document.getElementById('admin-card-copia').style.display = 'none';
                         document.getElementById('admin-card-resultats').style.display = 'none';
                     }
                 }
@@ -4141,7 +4176,7 @@ async function eliminarResumPartit() {
         verificarSesion();
 
     
-        ['actualizarCartelPartido', 'actualizarJornadaManual', 'crearAniversarioManual', 'crearMultaManual', 'crearSessioFisio', 'guardarPartitsJornada', 'guardarResultadosReales', 'guardarResumPartit', 'guardarVotMVP', 'sumarPuntEntreno', 'tancarSessio', 'cambiarEstadoPorra', 'cambiarEstadoMVP'].forEach(ambFeedback);
+        ['descarregarCopia', 'actualizarCartelPartido', 'actualizarJornadaManual', 'crearAniversarioManual', 'crearMultaManual', 'crearSessioFisio', 'guardarPartitsJornada', 'guardarResultadosReales', 'guardarResumPartit', 'guardarVotMVP', 'sumarPuntEntreno', 'tancarSessio', 'cambiarEstadoPorra', 'cambiarEstadoMVP'].forEach(ambFeedback);
     
         (function () {
             const barra = document.getElementById('barra-inferior');

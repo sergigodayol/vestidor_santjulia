@@ -3401,14 +3401,28 @@ async function eliminarResumPartit() {
         let multesCache = [];
         let vistaMultes = 'jugador';
         let jugadorsObertsMultes = new Set();
-        const USUARIS_AMB_PERMIS_ESBORRAR = ['sergigodayol@gmail.com', 'martiolisan@gmail.com', 'ericsoleponsa@hotmail.es'];
+        // Rol de l'usuari: 'admin' | 'tecnic' | null. Es llegeix de la taula gestors (supabase_gestors.sql).
+        // GESTORS_RESPALDO només s'usa si la taula encara no existeix a Supabase.
+        const GESTORS_RESPALDO = { 'sergigodayol@gmail.com': 'admin', 'martiolisan@gmail.com': 'tecnic', 'ericsoleponsa@hotmail.es': 'tecnic' };
+        let rolUsuari = null;
+        async function carregarRolUsuari(email) {
+            const clau = String(email || '').trim().toLowerCase();
+            try {
+                const { data, error } = await clienteSupabase.from('gestors').select('email, rol');
+                if (!error && Array.isArray(data)) {
+                    const fila = data.find(g => String(g.email || '').trim().toLowerCase() === clau);
+                    return fila ? fila.rol : null;
+                }
+            } catch (e) { /* cau al respatller */ }
+            return GESTORS_RESPALDO[clau] || null;
+        }
 
         function escHTML(valor) {
             return String(valor ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function htmlFilaMulta(m, mostrarNom) {
-            const potEsborrar = USUARIS_AMB_PERMIS_ESBORRAR.includes(emailUsuario);
+            const potEsborrar = rolUsuari !== null;
             const botoBorrar = potEsborrar
                 ? `<button class="btn-eliminar-multa" data-nom="${escHTML(m.nom_jugador)}" onclick="event.stopPropagation(); eliminarMultaBase(${Number(m.id)}, this.dataset.nom)" title="Esborrar multa de forma permanent">❌</button>`
                 : '';
@@ -3670,8 +3684,9 @@ async function eliminarResumPartit() {
                 const elNomMenu = document.getElementById('drawer-nom'); if (elNomMenu) elNomMenu.textContent = nomHeader;
                 document.getElementById('avatar-usuario-header').innerHTML = getAvatar(nomHeader, 42);
                 
-                const isMainAdmin = (emailUsuario === 'sergigodayol@gmail.com');
-                const isEntrenador = (emailUsuario === 'martiolisan@gmail.com' || emailUsuario === 'ericsoleponsa@hotmail.es');
+                rolUsuari = await carregarRolUsuari(emailUsuario);
+                const isMainAdmin = (rolUsuari === 'admin');
+                const isEntrenador = (rolUsuari === 'tecnic');
 
                 if(isMainAdmin || isEntrenador) {
                                         if(!document.getElementById('btn-gestio-admin')) {
@@ -3840,10 +3855,9 @@ async function eliminarResumPartit() {
             el.style.color = '#94a3b8';
             el.textContent = `${hores.length} franges de 20 min (${ini} a ${ultim})` + (sobra > 0 ? ` · sobren ${sobra} min al final` : '');
         }
-        const FISIO_GESTORS = ['sergigodayol@gmail.com', 'martiolisan@gmail.com', 'ericsoleponsa@hotmail.es'];
         let dadesFisio = { sessions: [], reserves: [] };
 
-        function fisioEsGestor() { return FISIO_GESTORS.includes(String(emailUsuario || '').trim().toLowerCase()); }
+        function fisioEsGestor() { return rolUsuari !== null; }
         function fisioAvui() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -391,6 +391,7 @@
 
         input.input-jornada { background: rgba(0,0,0,0.35); border: 1px solid var(--border); color: var(--text); padding: 0.6rem; border-radius: var(--r-sm); width: 65px; text-align: center; font-family: 'Oswald', sans-serif; font-size: var(--fs-lg); font-weight: 700; }
         input.input-text-mvp, select.select-text-mvp, .input-admin-multa { background: rgba(0,0,0,0.35); border: 1px solid var(--border); color: var(--text); padding: 0.85rem; border-radius: var(--r-sm); width: 100%; box-sizing: border-box; font-size: var(--fs-md); margin-bottom: 1rem; transition: all 0.2s; font-family: 'Inter', sans-serif; font-weight: 500; }
+        select.select-text-mvp, select.input-admin-multa { text-overflow: ellipsis; }
         input.input-text-mvp:focus, select.select-text-mvp:focus, .input-admin-multa:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); background: rgba(0,0,0,0.5); }
         
         .table-wrapper { overflow-x: auto; position: relative; border-radius: var(--r-sm); border: 1px solid var(--border); background: rgba(0,0,0,0.18); }
@@ -1287,6 +1288,13 @@
             document.body.appendChild(fons); ta.focus(); ta.select();
         }
 
+        // Vibració: no es fa si la persona té activat "reduir moviment" al dispositiu
+        function vibra(patro) {
+            try {
+                if (navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(patro);
+            } catch (e) {}
+        }
+
         function getAvatar(nomJugador, mida) {
             if (!nomJugador || nomJugador === '-') return '';
             const alt = mida || 28;
@@ -1341,7 +1349,7 @@
 
         // ===== CELEBRACIÓ (confeti + vibració) =====
         function celebrar() {
-            try { if (navigator.vibrate) navigator.vibrate([40, 30, 40]); } catch (e) {}
+            vibra([40, 30, 40]);
             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const c = document.createElement('canvas');
             c.style.cssText = 'position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:900;';
@@ -3196,7 +3204,7 @@ async function eliminarResumPartit() {
                     "Auto-vot? Ni Messi s'ho permetia. Escull un company."
                 ];
                 msgMvp.style.color = 'var(--danger)'; msgMvp.textContent = burles[Math.floor(Math.random() * burles.length)]; msgMvp.style.display = 'block';
-                try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+                vibra([120, 60, 120]);
                 return;
             }
             msgMvp.style.color = 'var(--primary)'; msgMvp.textContent = 'Enviant el teu vot...'; msgMvp.style.display = 'block';

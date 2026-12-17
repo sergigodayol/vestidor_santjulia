@@ -10,7 +10,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#060c18">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="escut.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
@@ -4044,6 +4044,9 @@ async function eliminarResumPartit() {
                 if (r) { sessionStorage.removeItem('avis_pendent'); const o = JSON.parse(r); setTimeout(() => avis(o.m, o.t), 600); }
             } catch (e) {}
         })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
     </script>
 </body>
 </html>

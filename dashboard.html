@@ -3122,6 +3122,15 @@ async function eliminarResumPartit() {
         async function guardarResultadosReales() {
             const msgEl = document.getElementById('msg-admin'); if(Object.keys(resultadosRealesAdmin).length < 10) return;
             msgEl.style.color = 'var(--warning)'; msgEl.textContent = 'Calculant encerts...'; msgEl.style.display = 'block';
+            // Camí segur: la base de dades tanca la jornada en una sola transacció i no es pot repetir
+            const resultatsPerEnviar = {}; for (let i = 1; i <= 10; i++) resultatsPerEnviar[`p${i}`] = resultadosRealesAdmin[`p${i}`];
+            const { error: errTancar } = await clienteSupabase.rpc('cerrar_jornada', { p_jornada: numeroJornadaGlobal, p_resultats: resultatsPerEnviar });
+            if (!errTancar) { location.reload(); return; }
+            // Si la funció encara no existeix a Supabase (PGRST202), s'usa el camí antic; qualsevol altre error s'aturar aquí
+            if (errTancar.code !== 'PGRST202') {
+                msgEl.style.color = 'var(--danger)'; msgEl.textContent = 'No s\'ha pogut tancar la jornada: ' + (errTancar.message || 'error desconegut'); msgEl.style.display = 'block';
+                return;
+            }
             resultadosRealesAdmin['jornada'] = numeroJornadaGlobal; await clienteSupabase.from('resultados_reales').insert([resultadosRealesAdmin]);
             const { data: quinielasJornada } = await clienteSupabase.from('quinieles').select('*').eq('jornada', numeroJornadaGlobal);
             if(quinielasJornada) {

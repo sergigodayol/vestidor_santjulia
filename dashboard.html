@@ -456,6 +456,21 @@
         nav.bottom-nav.fade-esq { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px); mask-image: linear-gradient(90deg, transparent 0, #000 22px); }
         nav.bottom-nav.fade-dreta { -webkit-mask-image: linear-gradient(270deg, transparent 0, #000 22px); mask-image: linear-gradient(270deg, transparent 0, #000 22px); }
         nav.bottom-nav.fade-esq.fade-dreta { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
+
+        /* Avisos i confirmacions */
+        #avisos-app { position: fixed; left: 0; right: 0; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 1200; pointer-events: none; padding: 0 12px; }
+        .avis-app { pointer-events: auto; max-width: 440px; width: 100%; padding: 0.75rem 1rem; border-radius: var(--r-md); font-size: var(--fs-md); font-weight: 600; color: #fff; background: #12263f; border: 1px solid var(--border-strong); box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: avisEntra 0.2s ease-out; cursor: pointer; }
+        .avis-app.avis-ok { border-left: 4px solid var(--success); }
+        .avis-app.avis-error { border-left: 4px solid var(--danger); background: #3a1620; }
+        .avis-app.surt { opacity: 0; transform: translateY(8px); transition: all 0.25s; }
+        @keyframes avisEntra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        .confirma-fons { position: fixed; inset: 0; background: rgba(2,6,14,0.72); display: flex; align-items: center; justify-content: center; z-index: 1300; padding: 16px; }
+        .confirma-caixa { width: 100%; max-width: 380px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-lg); padding: 1.2rem; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+        .confirma-text { margin: 0 0 1rem 0; font-size: var(--fs-md); line-height: 1.45; color: var(--text); }
+        .confirma-botons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1rem; }
+        .confirma-botons button { min-height: 44px; padding: 0 1.1rem; border-radius: var(--r-sm); font-weight: 700; cursor: pointer; border: 1px solid var(--border-strong); background: transparent; color: var(--text); }
+        .confirma-botons .confirma-si { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .confirma-botons .confirma-si.perill { background: var(--danger-solid); border-color: var(--danger-solid); }
     </style>
 </head>
 <body>
@@ -1148,11 +1163,11 @@
             if(!nouNom) return;
             // Només lletres (amb accents), espais, apòstrofs, punts i guionets: el nom es mostra a tot el vestidor
             if (nouNom.length < 2 || nouNom.length > 60 || !/^[\p{L}][\p{L}\p{M} .'’-]*$/u.test(nouNom)) {
-                alert('El nom només pot tenir lletres, espais, punts, apòstrofs i guionets (2 a 60 caràcters).');
+                avis('El nom només pot tenir lletres, espais, punts, apòstrofs i guionets (2 a 60 caràcters).', 'error');
                 return;
             }
             const { error } = await clienteSupabase.from('perfils').insert([{ id_jugador: emailUsuario, nom_real: nouNom }]);
-            if (error) { alert('No s\'ha pogut desar el nom: ' + error.message); return; }
+            if (error) { avis('No s\'ha pogut desar el nom: ' + error.message, 'error'); return; }
             location.reload();
         }
 
@@ -1218,6 +1233,54 @@
                 try { return await orig.apply(this, args); }
                 finally { if (b) { b.disabled = false; b.classList.remove('is-loading'); delete b.dataset.ocupat; if (abans !== null && b.isConnected) b.innerHTML = abans; } }
             };
+        }
+
+        // ---- Avisos i confirmacions dins de l'app (en lloc d'alert / confirm / prompt) ----
+        function avis(missatge, tipus) {
+            let cont = document.getElementById('avisos-app');
+            if (!cont) { cont = document.createElement('div'); cont.id = 'avisos-app'; cont.setAttribute('role', 'status'); cont.setAttribute('aria-live', 'polite'); document.body.appendChild(cont); }
+            const el = document.createElement('div');
+            el.className = 'avis-app avis-' + (tipus || 'ok');
+            el.textContent = missatge;
+            cont.appendChild(el);
+            const durada = tipus === 'error' ? 6000 : 3500;
+            const treure = () => { el.classList.add('surt'); setTimeout(() => el.remove(), 250); };
+            el.addEventListener('click', treure);
+            setTimeout(treure, durada);
+        }
+        // Mostra l'avís just després de recarregar la pàgina
+        function recarregarAmbAvis(missatge, tipus) {
+            try { sessionStorage.setItem('avis_pendent', JSON.stringify({ m: missatge, t: tipus || 'ok' })); } catch (e) {}
+            location.reload();
+        }
+        function confirmar(missatge, opcions) {
+            const o = opcions || {};
+            return new Promise(resolve => {
+                const fons = document.createElement('div');
+                fons.className = 'confirma-fons';
+                fons.innerHTML = '<div class="confirma-caixa" role="alertdialog" aria-modal="true"><p class="confirma-text"></p><div class="confirma-botons"><button type="button" class="confirma-no"></button><button type="button" class="confirma-si"></button></div></div>';
+                fons.querySelector('.confirma-text').textContent = missatge;
+                const no = fons.querySelector('.confirma-no'), si = fons.querySelector('.confirma-si');
+                no.textContent = o.cancel || 'Cancel·la'; si.textContent = o.ok || 'Confirma';
+                if (o.perill) si.classList.add('perill');
+                const tancar = (v) => { document.removeEventListener('keydown', tecla); fons.remove(); resolve(v); };
+                const tecla = (e) => { if (e.key === 'Escape') tancar(false); };
+                document.addEventListener('keydown', tecla);
+                no.addEventListener('click', () => tancar(false));
+                si.addEventListener('click', () => tancar(true));
+                fons.addEventListener('click', (e) => { if (e.target === fons) tancar(false); });
+                document.body.appendChild(fons);
+                no.focus();
+            });
+        }
+        function mostrarTextCopiable(titol, text) {
+            const fons = document.createElement('div');
+            fons.className = 'confirma-fons';
+            fons.innerHTML = '<div class="confirma-caixa" role="dialog" aria-modal="true"><p class="confirma-text"></p><textarea readonly rows="8" style="width:100%; background:rgba(0,0,0,0.35); color:var(--text); border:1px solid var(--border); border-radius:var(--r-sm); padding:0.6rem; font-family:inherit;"></textarea><div class="confirma-botons"><button type="button" class="confirma-si">Tanca</button></div></div>';
+            fons.querySelector('.confirma-text').textContent = titol;
+            const ta = fons.querySelector('textarea'); ta.value = text;
+            fons.querySelector('.confirma-si').addEventListener('click', () => fons.remove());
+            document.body.appendChild(fons); ta.focus(); ta.select();
         }
 
         function getAvatar(nomJugador, mida) {
@@ -1575,9 +1638,9 @@
 
         async function crearAniversarioManual() {
             const nom = document.getElementById('admin-aniversario-nom').value.trim(); const dataA = document.getElementById('admin-aniversario-data').value;
-            if(!nom || !dataA) { alert("Omple el nom i data."); return; }
+            if(!nom || !dataA) { avis("Omple el nom i la data.", "error"); return; }
             const { error } = await clienteSupabase.from('aniversaris').insert([{ nom_jugador: nom, data_naixement: dataA }]);
-            if(!error) { alert(`¡Aniversari de ${nom} afegit! 🎂`); location.reload(); }
+            if(!error) { recarregarAmbAvis(`Aniversari de ${nom} afegit 🎂`); } else { avis('No s\'ha pogut desar: ' + error.message, 'error'); }
         }
 
         async function carregarPartitsJornades() {
@@ -2043,7 +2106,7 @@ function obrirResumYoutube(jornada) {
         normalitzarYoutubeUrl(url);
 
     if (!videoId) {
-        alert('Aquest partit no té un vídeo de YouTube vàlid.');
+        avis('Aquest partit no té un vídeo de YouTube vàlid.', 'error');
         return;
     }
 
@@ -2561,16 +2624,15 @@ async function eliminarResumPartit() {
 
         async function cambiarEstadoMVP(obrir) {
             let etiqueta = document.getElementById('admin-mvp-etiqueta').value.trim();
-            if (obrir && !etiqueta) { alert('Escriu una etiqueta abans d\'obrir les votacions (Ex: "Jornada 12" o "Amistós Platja d\'Aro").'); return; }
+            if (obrir && !etiqueta) { avis('Escriu una etiqueta abans d\'obrir les votacions (Ex: "Jornada 12" o "Amistós Platja d\'Aro").', 'error'); return; }
             if (!etiqueta) etiqueta = etiquetaMvpActiva;
 
             const { error } = await clienteSupabase.from('estado_mvp').upsert({ id: 1, etiqueta: etiqueta, bloquejat: !obrir });
 
             if (error) {
-                alert("⚠️ Error de Supabase: " + error.message);
+                avis("No s'ha pogut desar: " + error.message, "error");
             } else {
-                alert(obrir ? `¡Votacions MVP obertes per: ${etiqueta}! 🔓` : "¡Votacions MVP tancades! 🔒");
-                location.reload();
+                recarregarAmbAvis(obrir ? `Votacions MVP obertes per: ${etiqueta} 🔓` : "Votacions MVP tancades 🔒");
             }
         }
 
@@ -2585,10 +2647,9 @@ async function eliminarResumPartit() {
             });
             
             if (error) {
-                alert("⚠️ Error de Supabase: " + error.message);
+                avis("No s'ha pogut desar: " + error.message, "error");
             } else {
-                alert(`Sistema configurat a la Jornada ${nuevaJor}`); 
-                location.reload();
+                recarregarAmbAvis(`Sistema configurat a la jornada ${nuevaJor}`);
             }
         }
 
@@ -2600,10 +2661,9 @@ async function eliminarResumPartit() {
             });
 
             if (error) {
-                alert("⚠️ Error de Supabase: " + error.message);
+                avis("No s'ha pogut desar: " + error.message, "error");
             } else {
-                alert(nuevoEstado ? "¡Vestidor tancat! 🔒" : "¡Vestidor obert! 🔓"); 
-                location.reload();
+                recarregarAmbAvis(nuevoEstado ? "Vestidor tancat 🔒" : "Vestidor obert 🔓");
             }
         }
 
@@ -2971,9 +3031,9 @@ async function eliminarResumPartit() {
 
         async function actualizarCartelPartido() {
             const rival = document.getElementById('admin-input-partido-nombre').value.trim(); const det = document.getElementById('admin-input-partido-detalles').value.trim();
-            if (!det) { alert('Escriu l\'horari i el lloc.'); return; }
+            if (!det) { avis('Escriu l\'horari i el lloc.', 'error'); return; }
             const { error } = await clienteSupabase.from('quinieles').upsert({ id_jugador: 'CARTEL', jornada: 99, p1: rival, p2: det }, { onConflict: 'id_jugador,jornada' });
-            if(!error) { alert("¡Cartellera publicada!"); location.reload(); }
+            if(!error) { recarregarAmbAvis("Cartellera publicada"); } else { avis("No s'ha pogut publicar: " + error.message, "error"); }
         }
 
         async function crearMultaManual() {
@@ -2998,10 +3058,10 @@ async function eliminarResumPartit() {
         }
 
         async function eliminarMultaBase(idMulta, nomJugador) {
-            if(confirm(`Estàs segur que vols eliminar la multa d'en ${nomJugador}?`)) {
+            if (await confirmar(`Estàs segur que vols eliminar la multa d'en ${nomJugador}? No es pot desfer.`, { ok: 'Elimina', perill: true })) {
                 const { error } = await clienteSupabase.from('multas').delete().eq('id', idMulta);
-                if (error) { alert("Error al eliminar: " + error.message); }
-                else { alert("Multa liquidada/eliminada correctament! 👍"); cargarMultas(); }
+                if (error) { avis("Error al eliminar: " + error.message, "error"); }
+                else { avis("Multa eliminada correctament"); cargarMultas(); }
             }
         }
 
@@ -3125,7 +3185,7 @@ async function eliminarResumPartit() {
             // Camí segur: la base de dades tanca la jornada en una sola transacció i no es pot repetir
             const resultatsPerEnviar = {}; for (let i = 1; i <= 10; i++) resultatsPerEnviar[`p${i}`] = resultadosRealesAdmin[`p${i}`];
             const { error: errTancar } = await clienteSupabase.rpc('cerrar_jornada', { p_jornada: numeroJornadaGlobal, p_resultats: resultatsPerEnviar });
-            if (!errTancar) { location.reload(); return; }
+            if (!errTancar) { recarregarAmbAvis('Jornada tancada: punts calculats ✅'); return; }
             // Si la funció encara no existeix a Supabase (PGRST202), s'usa el camí antic; qualsevol altre error s'aturar aquí
             if (errTancar.code !== 'PGRST202') {
                 msgEl.style.color = 'var(--danger)'; msgEl.textContent = 'No s\'ha pogut tancar la jornada: ' + (errTancar.message || 'error desconegut'); msgEl.style.display = 'block';
@@ -3227,7 +3287,7 @@ async function eliminarResumPartit() {
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') tancarMenu(); });
         async function tancarSessio() {
-            if (!confirm('Vols tancar la sessió en aquest dispositiu?')) return;
+            if (!(await confirmar('Vols tancar la sessió en aquest dispositiu?', { ok: 'Tanca la sessió' }))) return;
             try { await clienteSupabase.auth.signOut(); } catch (e) { console.error(e); }
             window.location.href = 'index.html';
         }
@@ -3884,11 +3944,11 @@ async function eliminarResumPartit() {
         }
 
         function reservarFisio(data, slot) { return accioFisio('fisio_reservar', { p_data: data, p_slot: slot }, 'Hora reservada! ✅'); }
-        function cancelarFisio(data) { if (!confirm('Vols cancel·lar la teva hora?')) return; return accioFisio('fisio_cancelar', { p_data: data }, 'Hora cancel·lada'); }
-        function treureFisio(data, slot) { if (!confirm('Vols treure aquesta reserva?')) return; return accioFisio('fisio_treure', { p_data: data, p_slot: slot }, 'Reserva eliminada'); }
+        async function cancelarFisio(data) { if (!(await confirmar('Vols cancel·lar la teva hora?', { ok: 'Cancel·la l\'hora', cancel: 'Mantén-la' }))) return; return accioFisio('fisio_cancelar', { p_data: data }, 'Hora cancel·lada'); }
+        async function treureFisio(data, slot) { if (!(await confirmar('Vols treure aquesta reserva?', { ok: 'Treu-la', perill: true }))) return; return accioFisio('fisio_treure', { p_data: data, p_slot: slot }, 'Reserva eliminada'); }
         function canviarEstatFisio(data, oberta) { return accioFisio('fisio_canviar_estat', { p_data: data, p_oberta: oberta }, oberta ? 'Reserves obertes' : 'Reserves tancades'); }
-        function esborrarSessioFisio(data) {
-            if (!confirm(`Esborrar la sessió del ${fisioDataBonica(data)} amb totes les seves reserves?`)) return;
+        async function esborrarSessioFisio(data) {
+            if (!(await confirmar(`Esborrar la sessió del ${fisioDataBonica(data)} amb totes les seves reserves?`, { ok: 'Esborra', perill: true }))) return;
             return accioFisio('fisio_esborrar_sessio', { p_data: data }, 'Sessió esborrada');
         }
         async function crearSessioFisio() {
@@ -3910,7 +3970,7 @@ async function eliminarResumPartit() {
             });
             const text = `Fisio ${fisioDataBonica(data)}\n` + linies.join('\n');
             try { await navigator.clipboard.writeText(text); fisioMissatge('Llista copiada ✅', true); }
-            catch (e) { window.prompt('Copia la llista:', text); }
+            catch (e) { mostrarTextCopiable('Copia la llista:', text); }
         }
 
         // L'arrencada
@@ -3933,6 +3993,13 @@ async function eliminarResumPartit() {
             new MutationObserver(() => {
                 barra.querySelectorAll('.nav-btn').forEach(b => { if (b.classList.contains('active')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
             }).observe(barra, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        })();
+    
+        (function () {
+            try {
+                const r = sessionStorage.getItem('avis_pendent');
+                if (r) { sessionStorage.removeItem('avis_pendent'); const o = JSON.parse(r); setTimeout(() => avis(o.m, o.t), 600); }
+            } catch (e) {}
         })();
     </script>
 </body>

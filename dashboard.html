@@ -2812,8 +2812,20 @@ async function eliminarResumPartit() {
             return null;
         }
 
-        async function cargarCartelPartido() {
+        // Cartell del partit: taula pròpia cartell_partit (supabase_cartell.sql).
+        // Si la taula encara no existeix, es fa servir la fila antiga de quinieles (CARTEL / 99).
+        const TAULA_CARTELL_ABSENT = (err) => !!err && (err.code === 'PGRST205' || err.code === '42P01');
+
+        async function llegirCartell() {
+            const nou = await clienteSupabase.from('cartell_partit').select('rival, detalls').eq('id', 1).maybeSingle();
+            if (!nou.error && nou.data) return { p1: nou.data.rival, p2: nou.data.detalls };
+            if (nou.error && !TAULA_CARTELL_ABSENT(nou.error)) console.error('Cartell:', nou.error);
             const { data } = await clienteSupabase.from('quinieles').select('*').eq('id_jugador', 'CARTEL').eq('jornada', 99).maybeSingle();
+            return data || null;
+        }
+
+        async function cargarCartelPartido() {
+            const data = await llegirCartell();
             const detalls = (data && data.p2) ? data.p2 : "Consulta l'horari amb el delegat.";
             const equips = document.getElementById('proxim-equips');
             let proxim = null;
@@ -3095,7 +3107,10 @@ async function eliminarResumPartit() {
         async function actualizarCartelPartido() {
             const rival = document.getElementById('admin-input-partido-nombre').value.trim(); const det = document.getElementById('admin-input-partido-detalles').value.trim();
             if (!det) { avis('Escriu l\'horari i el lloc.', 'error'); return; }
-            const { error } = await clienteSupabase.from('quinieles').upsert({ id_jugador: 'CARTEL', jornada: 99, p1: rival, p2: det }, { onConflict: 'id_jugador,jornada' });
+            let { error } = await clienteSupabase.from('cartell_partit').upsert({ id: 1, rival: rival, detalls: det }, { onConflict: 'id' });
+            if (TAULA_CARTELL_ABSENT(error)) {   // taula nova encara no creada: camí antic
+                ({ error } = await clienteSupabase.from('quinieles').upsert({ id_jugador: 'CARTEL', jornada: 99, p1: rival, p2: det }, { onConflict: 'id_jugador,jornada' }));
+            }
             if(!error) { recarregarAmbAvis("Cartellera publicada"); } else { avis("No s'ha pogut publicar: " + error.message, "error"); }
         }
 

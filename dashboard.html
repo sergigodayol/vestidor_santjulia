@@ -97,25 +97,21 @@
         header h1 { 
             margin: 0; 
             font-family: 'Oswald', sans-serif;
-            font-size: 1.15rem; 
+            font-size: 1.4rem; 
+            line-height: 1.1;
             font-weight: 600; 
             letter-spacing: 0.3px; 
             text-transform: uppercase;
             color: var(--text);
         }
         .eyebrow {
-            display: inline-block;
-            margin-top: 5px;
-            font-family: 'Oswald', sans-serif;
+            display: block;
+            margin: 0 0 2px 0;
             font-size: var(--fs-xs);
             font-weight: 600;
-            letter-spacing: 1.1px;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: var(--gold);
-            padding: 3px 9px;
-            border: 1px solid rgba(244, 180, 0, 0.35);
-            background: rgba(244, 180, 0, 0.08);
-            border-radius: var(--r-sm);
+            color: var(--text-muted);
         }
         
         .container { padding: 1.2rem; max-width: 800px; margin: 0 auto; }
@@ -483,7 +479,22 @@
         .confirma-botons button { min-height: 44px; padding: 0 1.1rem; border-radius: var(--r-sm); font-weight: 700; cursor: pointer; border: 1px solid var(--border-strong); background: transparent; color: var(--text); }
         .confirma-botons .confirma-si { background: var(--primary); border-color: var(--primary); color: #fff; }
         .confirma-botons .confirma-si.perill { background: var(--danger-solid); border-color: var(--danger-solid); }
-            /* ===== Utilitats i patrons que es repetien com a estil en línia ===== */
+            /* ===== Rediseny A (Marcador): hora del partit com a marcador i avís de la quiniela ===== */
+        .hero-detalls { margin: 1rem 0 0 0; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.3rem; line-height: 1.1; color: var(--gold); text-transform: uppercase; letter-spacing: 0.3px; overflow-wrap: anywhere; }
+        .hero-detalls.hero-detalls-suau { font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: var(--fs-md); color: var(--text-muted); text-transform: none; letter-spacing: 0; }
+        .cta-quiniela { display: flex; align-items: center; gap: 14px; background: var(--primary); border-radius: var(--r-xl); padding: 1rem 1.1rem; margin-bottom: 1.2rem; color: #fff; }
+        .cta-quiniela.feta { background: var(--surface); border: 1px solid var(--border); }
+        .cta-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .cta-et { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; }
+        .cta-quiniela.feta .cta-et { color: var(--success); }
+        .cta-tit { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: var(--fs-lg); line-height: 1.15; color: #fff; }
+        .cta-quiniela.feta .cta-tit { color: var(--text); }
+        .cta-sub { font-size: var(--fs-sm); color: #fff; }
+        .cta-quiniela.feta .cta-sub { color: var(--text-muted); }
+        .cta-btn { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: var(--r-md); border: none; background: #fff; color: #0b2a52; font-weight: 700; font-size: var(--fs-md); cursor: pointer; font-family: inherit; }
+        .cta-quiniela.feta .cta-btn { background: var(--primary); color: #fff; }
+
+        /* ===== Utilitats i patrons que es repetien com a estil en línia ===== */
         .titol-subseccio { font-size: var(--fs-md); margin: 0 0 1rem 0; display: flex; align-items: center; gap: 9px; font-weight: 600; }
         .text-intro { color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.5rem; margin-top: -0.5rem; }
         .text-intro-sm { color: var(--text-muted); font-size: var(--fs-md); margin-bottom: 1.2rem; margin-top: -0.5rem; }
@@ -516,8 +527,8 @@
         <div class="header-text" style="display:flex; align-items:center; gap:10px;">
             <span id="avatar-usuario-header"></span>
             <div>
+                <p class="eyebrow">CF Sant Julià · Temporada <span data-temporada>26/27</span></p>
                 <h1 id="saludo-usuario">Carregant el vestidor...</h1>
-                <p class="eyebrow">CF Sant Julià - Temporada <span data-temporada>26/27</span></p>
             </div>
         </div>
     </header>
@@ -545,7 +556,12 @@
                 </div>
                 <div id="proxim-equips" style="display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px; margin-top:0.9rem;"><div class="esquelet" style="height:96px; grid-column:1/-1;"></div></div>
                 <h2 id="txt-partido-cartel" style="display:none;">-</h2>
-                <p id="txt-partido-detalles" style="margin: 0.9rem 0 0 0; font-size: var(--fs-md); color: var(--text-muted); font-weight: 500;">Carregant horari i camp de joc...</p>
+                <p id="txt-partido-detalles" class="hero-detalls hero-detalls-suau">Carregant horari i camp de joc...</p>
+            </div>
+
+            <div id="card-cta-quiniela" class="cta-quiniela" style="display:none;">
+                <div class="cta-text"><span class="cta-et" id="cta-et">Quiniela oberta</span><strong class="cta-tit" id="cta-tit"></strong><span class="cta-sub" id="cta-sub"></span></div>
+                <button class="cta-btn" id="cta-btn" onclick="cambiarPestaña('quiniela', document.querySelector('[data-tab=quiniela]'))">Continua</button>
             </div>
 
             <div id="card-fisio-inici" class="card fisio-inici" style="display:none;"></div>
@@ -1189,6 +1205,7 @@
             Promise.all([consultarEstadoCerrojo(), carregarPartitsJornades()]).then(() => {
                 actualitzarNomsPartitsFormularis();
                 cargarPendentsQuiniela();
+                actualitzarCtaQuiniela();
             });
             consultarEstadoMVP();
             carregarResultatsReals();
@@ -1604,6 +1621,23 @@
             } catch (e) {}
         }
 
+        // Targeta de la portada: avisa si la quiniela és oberta i si ja l'has feta
+        async function actualitzarCtaQuiniela() {
+            const caixa = document.getElementById('card-cta-quiniela');
+            if (!caixa || !emailUsuario) return;
+            try {
+                if (porraBloqueadaActualmente) { caixa.style.display = 'none'; return; }
+                const { data: b } = await clienteSupabase.from('quinieles').select('*').eq('id_jugador', emailUsuario).eq('jornada', numeroJornadaGlobal).maybeSingle();
+                const feta = !!b;
+                caixa.classList.toggle('feta', feta);
+                document.getElementById('cta-et').textContent = feta ? 'Quiniela feta ✓' : 'Quiniela oberta';
+                document.getElementById('cta-tit').textContent = feta ? 'Ja tens la quiniela de la jornada ' + numeroJornadaGlobal : 'Encara no has fet la quiniela';
+                document.getElementById('cta-sub').textContent = feta ? 'Pots canviar-la mentre la jornada estigui oberta.' : 'Jornada ' + numeroJornadaGlobal + ': marca els 10 resultats.';
+                document.getElementById('cta-btn').textContent = feta ? 'Revisa' : 'Fes-la';
+                caixa.style.display = 'flex';
+            } catch (e) { caixa.style.display = 'none'; }
+        }
+
         function actualitzarDadesRapides() {
             const caixa = document.getElementById('fila-dades-rapides');
             if (!caixa || !emailUsuario) return;
@@ -1784,7 +1818,10 @@
         async function cargarCalendariAniversaris() {
             const { data: llista, error } = await clienteSupabase.from('aniversaris').select('*');
             const divAniversaris = document.getElementById('lista-aniversarios-inicio');
-            if(error || !llista || llista.length === 0) { divAniversaris.innerHTML = estatBuit('No hi ha cap aniversari registrat.'); return; }
+            if(error || !llista || llista.length === 0) {   // sense aniversaris la targeta no ocupa espai a la portada
+                const targeta = divAniversaris.closest('.card'); if (targeta) targeta.style.display = 'none';
+                divAniversaris.innerHTML = estatBuit('No hi ha cap aniversari registrat.'); return;
+            }
             const avui = new Date(); const anyActual = avui.getFullYear();
             let llistaProcessada = llista.map(aniv => {
                 let parts = aniv.data_naixement.split('-'); let mesAniv = parseInt(parts[1]) - 1; let diaAniv = parseInt(parts[2]);
@@ -2927,6 +2964,8 @@ async function eliminarResumPartit() {
         async function cargarCartelPartido() {
             const data = await llegirCartell();
             const detalls = (data && data.p2) ? data.p2 : "Consulta l'horari amb el delegat.";
+            const elDet = document.getElementById('txt-partido-detalles');
+            if (elDet) elDet.classList.toggle('hero-detalls-suau', !(data && data.p2));
             const equips = document.getElementById('proxim-equips');
             let proxim = null;
             try { proxim = await obtenirProximPartit(); } catch (e) { proxim = null; }
@@ -3858,7 +3897,7 @@ async function eliminarResumPartit() {
                 
                 let nomHeader = perfilPropi ? perfilPropi.nom_real : emailUsuario.split('@')[0];
                 nomUsuariActual = perfilPropi ? (perfilPropi.nom_real || '') : '';
-                document.getElementById('saludo-usuario').textContent = `👋 Hola, ${nomCurt(nomHeader)}!`;
+                document.getElementById('saludo-usuario').textContent = `Hola, ${nomCurt(nomHeader)}`;
                 const elNomMenu = document.getElementById('drawer-nom'); if (elNomMenu) elNomMenu.textContent = nomHeader;
                 document.getElementById('avatar-usuario-header').innerHTML = getAvatar(nomHeader, 42);
                 

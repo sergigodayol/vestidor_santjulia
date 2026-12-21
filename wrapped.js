@@ -74,7 +74,7 @@
 
     /* Estadístiques esportives (full de càlcul).
        temps: [{tab, jugadors, partits}] en ordre cronològic; globals: llista de WP.parsejarGlobals; iguals(a, b): compara noms */
-    W.calcularEsport = function (temps, globals, nom, iguals) {
+    W.calcularEsport = function (temps, globals, nom, iguals, inici) {
         const memo = new Map();
         const meu = (n) => { if (!memo.has(n)) memo.set(n, n !== 'P.P.' && !!n && iguals(n, nom)); return memo.get(n); };
         temps = (temps || []).filter(Boolean);
@@ -87,13 +87,13 @@
         if (anterior) {
             const lliga = anterior.partits.filter(p => jornadaNum(p) !== null);
             const maxJ = Math.max(0, ...lliga.map(jornadaNum));
-            const tall = Math.floor(maxJ / 2) + 1;
+            // El 2026 comença a la jornada indicada a config.js (WRAPPED.INICI); si no hi és, a la segona volta
+            const tall = inici && inici.jornada ? inici.jornada : Math.floor(maxJ / 2) + 1;
             M = M.concat(anterior.partits.filter(p => p.jugat && jornadaNum(p) !== null && jornadaNum(p) >= tall));
         }
         if (actual) M = M.concat(actual.partits.filter(p => p.jugat && jornadaNum(p) !== null));
-        const ML = M.slice();   // només lliga, en ordre: per a les ratxes (no sabem en quin moment es va jugar la copa)
-        const copa = anterior ? anterior.partits.filter(p => p.jugat && /COPA/.test(norm(p.jornada))) : [];
-        M = M.concat(copa);   // la copa de la temporada passada va ser al 2026
+        const ML = M.slice();   // partits de lliga en ordre cronològic (per a les ratxes)
+        const copa = [];   // la copa NO compta per al 2026
 
         const comptar = (arr) => ({ v: arr.filter(p => p.res === 'V').length, e: arr.filter(p => p.res === 'E').length, d: arr.filter(p => p.res === 'D').length });
         const rec = comptar(M);
@@ -394,7 +394,7 @@
         const [full, supa] = await Promise.all([carregarFull(progres).catch(() => null), carregarSupa()]);
         const any = (CONFIG.WRAPPED && CONFIG.WRAPPED.ANY) || new Date().getFullYear();
         const stats = { nom, correu, any };
-        stats.esport = full ? W.calcularEsport(full.temps, full.globals, nom, iguals) : null;
+        stats.esport = full ? W.calcularEsport(full.temps, full.globals, nom, iguals, CONFIG.WRAPPED && CONFIG.WRAPPED.INICI) : null;
         stats.quiniela = W.calcularQuiniela({ email: correu, quinieles: supa.quinieles, reals: supa.reals, classificacio: supa.classificacio });
         stats.vestidor = W.calcularVestidor({ nom, email: correu, iguals, vots: supa.vots, entrenos: supa.entrenos, multes: (typeof multesCache !== 'undefined' ? multesCache : []) });
         stats.arquetip = W.arquetip(stats);

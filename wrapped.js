@@ -723,7 +723,7 @@
     }
 
     /* ---------- Reproductor de històries ---------- */
-    const DURADA = 6000;
+    const DURADA = 9000;   // temps per diapositiva (es pot pausar amb el botó)
     function el(id) { return document.getElementById(id); }
 
     function crearOverlay() {
@@ -732,12 +732,14 @@
         o = document.createElement('div');
         o.id = 'wrapped'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'El teu Wrapped');
         o.innerHTML = `<div class="w-marc"><div class="w-progres" id="w-progres"></div>
+            <button class="w-pausa-btn" id="w-pausa-btn" aria-label="Pausa" aria-pressed="false"></button>
             <button class="w-tanca" id="w-tanca" aria-label="Tanca">✕</button>
             <div class="w-escena" id="w-escena"></div>
             <button class="w-zona w-zona-ant" id="w-ant" aria-label="Anterior"></button>
             <button class="w-zona w-zona-seg" id="w-seg" aria-label="Següent"></button></div>`;
         document.body.appendChild(o);
         el('w-tanca').addEventListener('click', tancarWrapped);
+        el('w-pausa-btn').addEventListener('click', (e) => { e.stopPropagation(); alternaAutoplay(); });
         // Una pulsació llarga només pausa (com a les històries); un toc curt navega
         const curt = () => Date.now() - tPremut < 300;
         el('w-ant').addEventListener('click', () => { if (curt()) anar(estat.index - 1); });
@@ -769,6 +771,26 @@
         clearTimeout(timer);
         estat.fi = Date.now() + ms;
         timer = setTimeout(() => anar(estat.index + 1), ms);
+    }
+
+    const ICONA_PAUSA = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    const ICONA_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+    function pintaBotoPausa() {
+        const b = el('w-pausa-btn'); if (!b || !estat) return;
+        const fi = estat.diapositives && estat.diapositives[estat.index] && estat.diapositives[estat.index].final;
+        b.style.display = fi ? 'none' : '';
+        b.innerHTML = estat.autoplay ? ICONA_PAUSA : ICONA_PLAY;
+        b.setAttribute('aria-label', estat.autoplay ? 'Pausa' : 'Continua');
+        b.setAttribute('aria-pressed', estat.autoplay ? 'false' : 'true');
+    }
+    function alternaAutoplay() {
+        if (!estat || !estat.diapositives) return;
+        estat.autoplay = !estat.autoplay;
+        try { localStorage.setItem('wrapped_autoplay', estat.autoplay ? '1' : '0'); } catch (e) {}
+        clearTimeout(timer);
+        pintaProgres();
+        pintaBotoPausa();
+        if (estat.autoplay && !reduit() && !estat.diapositives[estat.index].final) engegaTimer(DURADA);
     }
 
     function pintaProgres() {
@@ -806,6 +828,7 @@
         escena.innerHTML = `<section class="w-slide${d.final ? ' w-final' : ''}" data-clau="${d.clau}">${d.html}</section>`;
         escena.scrollTop = 0;
         pintaProgres();
+        pintaBotoPausa();
         animaNums(escena);
         if (d.clau === 'resum' && abans !== i && typeof celebrar === 'function') setTimeout(celebrar, 450);
         if (d.final && !estat.preview) marcarVist();
@@ -850,7 +873,7 @@
             const stats = await W.construir(nom, correu, (f, t) => { const x = el('w-carrega-txt'); if (x) x.textContent = `Repassant temporades (${f}/${t})`; });
             if (!estat || !estat.carregant) return;   // l'usuari ha tancat mentre carregava
             const dia = diapositives(stats);
-            estat = { diapositives: dia, index: -1, stats, autoplay: true, focAnterior, restant: 0, fi: 0, preview: !!(correuOpc && correuOpc.trim().toLowerCase() !== String(typeof emailUsuario !== 'undefined' ? emailUsuario : '').trim().toLowerCase()) };
+            estat = { diapositives: dia, index: -1, stats, autoplay: !(function () { try { return localStorage.getItem('wrapped_autoplay') === '0'; } catch (e) { return false; } })(), focAnterior, restant: 0, fi: 0, preview: !!(correuOpc && correuOpc.trim().toLowerCase() !== String(typeof emailUsuario !== 'undefined' ? emailUsuario : '').trim().toLowerCase()) };
             anar(0);
         } catch (e) {
             console.error(e);

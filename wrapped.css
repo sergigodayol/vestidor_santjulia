@@ -43,7 +43,7 @@ body.w-obert { overflow: hidden; }
     background: linear-gradient(90deg, var(--club-red) 0 50%, var(--gold) 50% 100%);
 }
 .w-progres {
-    position: absolute; z-index: 5; left: 14px; right: 62px; top: calc(14px + env(safe-area-inset-top, 0px));
+    position: absolute; z-index: 5; left: 14px; right: 106px; top: calc(14px + env(safe-area-inset-top, 0px));
     display: flex; gap: 4px;
 }
 .w-progres span { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
@@ -58,6 +58,13 @@ body.w-obert { overflow: hidden; }
     width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: #fff;
     font-size: 1.2rem; cursor: pointer; font-family: inherit;
 }
+.w-pausa-btn {
+    position: absolute; z-index: 7; right: 54px; top: calc(6px + env(safe-area-inset-top, 0px));
+    width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: #fff;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.w-pausa-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.w-pausa-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .w-tanca:hover { background: rgba(255, 255, 255, 0.12); }
 .w-tanca:focus-visible, .w-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 

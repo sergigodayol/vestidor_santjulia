@@ -560,7 +560,7 @@
 
             <button id="card-wrapped" class="card-wrapped" onclick="obrirWrapped()" aria-label="Obre el teu Wrapped">
                 <span class="card-wrapped-any" id="card-wrapped-any">2026</span>
-                <span class="card-wrapped-text"><b>El teu Wrapped</b><span>Les teves dades i curiositats de l'any. Ja el pots veure!</span></span>
+                <span class="card-wrapped-text"><b id="card-wrapped-titol">El teu Wrapped ja és aquí</b><span id="card-wrapped-sub">Descobreix el teu any en dades i curiositats.</span></span>
                 <span class="card-wrapped-fletxa" aria-hidden="true">›</span>
             </button>
 
@@ -1077,6 +1077,10 @@
             <button class="drawer-item" data-tab="fisio" onclick="cambiarPestaña('fisio', this); carregarFisio();">
                 <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"/></svg>
                 <span>Fisio</span>
+            </button>
+            <button class="drawer-item" id="drawer-wrapped" style="display:none;" onclick="tancarMenu(); obrirWrapped();">
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <span>El meu Wrapped</span>
             </button>
         </nav>
         <div class="drawer-peu">

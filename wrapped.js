@@ -91,6 +91,9 @@
             M = M.concat(anterior.partits.filter(p => p.jugat && jornadaNum(p) !== null && jornadaNum(p) >= tall));
         }
         if (actual) M = M.concat(actual.partits.filter(p => p.jugat && jornadaNum(p) !== null));
+        const ML = M.slice();   // només lliga, en ordre: per a les ratxes (no sabem en quin moment es va jugar la copa)
+        const copa = anterior ? anterior.partits.filter(p => p.jugat && /COPA/.test(norm(p.jornada))) : [];
+        M = M.concat(copa);   // la copa de la temporada passada va ser al 2026
 
         const comptar = (arr) => ({ v: arr.filter(p => p.res === 'V').length, e: arr.filter(p => p.res === 'E').length, d: arr.filter(p => p.res === 'D').length });
         const rec = comptar(M);
@@ -109,7 +112,8 @@
             porteriesZero: M.filter(p => p.gc === 0).length, sensGol: M.filter(p => p.gf === 0).length,
             millorVictoria: maxPer(M.filter(p => p.res === 'V'), p => (p.gf - p.gc) * 100 + p.gf),
             partitBoig: maxPer(M, p => (p.gf + p.gc) * 100 + Math.min(p.gf, p.gc)),
-            ratxaSenseDerrota: ratxa(M, p => p.res !== 'D'), ratxaVictories: ratxa(M, p => p.res === 'V'), ratxaDerrotes: ratxa(M, p => p.res === 'D'),
+            ratxaSenseDerrota: ratxa(ML, p => p.res !== 'D'), ratxaVictories: ratxa(ML, p => p.res === 'V'), ratxaDerrotes: ratxa(ML, p => p.res === 'D'),
+            copa: copa.length,
             golejador: rkG[0] || null, mesTarjat: rkT[0] || null,
             partitCalent: maxPer(M, p => p.tg.length + p.tv.length),
             puntsCasa: 0, puntsFora: 0
@@ -429,7 +433,7 @@
             D.push({ tema: 'vermell', clau: 'equip', html:
                 `<div class="w-eyebrow w-in" style="--d:0">El ${esc(s.any)} del Sant Julià</div>
                  <div class="w-gran w-in" style="--d:1">${numHTML(eq.partits)}</div>
-                 <div class="w-titol w-in" style="--d:2">partits oficials</div>
+                 <div class="w-titol w-in" style="--d:2">partits oficials${eq.copa ? ' (lliga i copa)' : ''}</div>
                  <div class="w-resultat w-in" style="--d:3"><div class="w-v"><b>${numHTML(eq.v)}</b><span>victòries</span></div><div class="w-e"><b>${numHTML(eq.e)}</b><span>empats</span></div><div class="w-d"><b>${numHTML(eq.d)}</b><span>derrotes</span></div></div>
                  <div class="w-fets w-in" style="--d:4">
                     ${fila('Gols a favor / en contra', `${eq.gf} / ${eq.gc}`)}
@@ -453,7 +457,7 @@
                     ${eq.sensGol ? fila('Partits sense marcar', eq.sensGol) : ''}
                     ${calent ? fila('El partit més calent', `${calent.tg.length + calent.tv.length} targetes a ${rival(calent.rival)}`) : ''}
                  </div>
-                 <p class="w-text w-in" style="--d:3">${eq.casa.v + eq.casa.e + eq.casa.d && eq.puntsCasa > eq.puntsFora ? 'El camp de casa pesa: fora ens costa més sumar.' : 'Fora de casa som més de fer-ho tot a l’última.'}</p>` });
+                 <p class="w-text w-in" style="--d:3">${eq.puntsCasa > eq.puntsFora ? 'El camp de casa pesa: fora ens costa més sumar.' : eq.puntsCasa < eq.puntsFora ? 'Més feliços a domicili: fora de casa hem sumat més punts.' : 'A casa i fora, exactament els mateixos punts. Equilibri total.'}</p>` });
         }
 
         // Presència
@@ -804,6 +808,7 @@
         pintaProgres();
         animaNums(escena);
         if (d.clau === 'resum' && abans !== i && typeof celebrar === 'function') setTimeout(celebrar, 450);
+        if (d.final && !estat.preview) marcarVist();
         if (typeof vibra === 'function') vibra(8);
         clearTimeout(timer);
         if (!reduit() && estat.autoplay && !d.final) engegaTimer(DURADA);
@@ -845,7 +850,7 @@
             const stats = await W.construir(nom, correu, (f, t) => { const x = el('w-carrega-txt'); if (x) x.textContent = `Repassant temporades (${f}/${t})`; });
             if (!estat || !estat.carregant) return;   // l'usuari ha tancat mentre carregava
             const dia = diapositives(stats);
-            estat = { diapositives: dia, index: -1, stats, autoplay: true, focAnterior, restant: 0, fi: 0 };
+            estat = { diapositives: dia, index: -1, stats, autoplay: true, focAnterior, restant: 0, fi: 0, preview: !!(correuOpc && correuOpc.trim().toLowerCase() !== String(typeof emailUsuario !== 'undefined' ? emailUsuario : '').trim().toLowerCase()) };
             anar(0);
         } catch (e) {
             console.error(e);
@@ -855,13 +860,24 @@
     }
 
     /* ---------- Entrada a la portada ---------- */
+    function clauVist() { return 'wrapped_vist_' + ((CONFIG.WRAPPED && CONFIG.WRAPPED.ANY) || '') + '_' + String(typeof emailUsuario !== 'undefined' ? emailUsuario : '').trim().toLowerCase(); }
+    function jaVist() { try { return localStorage.getItem(clauVist()) === '1'; } catch (e) { return false; } }
+    function marcarVist() { try { localStorage.setItem(clauVist(), '1'); } catch (e) {} mostrarCardWrapped(); }
+
     function mostrarCardWrapped() {
         const card = el('card-wrapped');
         if (!card) return;
         const cfg = (typeof CONFIG !== 'undefined') ? CONFIG.WRAPPED : null;
         const ok = cfg && cfg.ACTIU && typeof emailUsuario !== 'undefined' && emailUsuario;
         card.style.display = ok ? 'flex' : 'none';
-        if (ok) { const t = el('card-wrapped-any'); if (t) t.textContent = cfg.ANY; }
+        const mn = el('drawer-wrapped'); if (mn) mn.style.display = ok ? '' : 'none';
+        if (!ok) return;
+        const t = el('card-wrapped-any'); if (t) t.textContent = cfg.ANY;
+        // Un cop vist, la targeta es queda a la portada per tornar-lo a veure quan es vulgui
+        const vist = jaVist();
+        const ti = el('card-wrapped-titol'), su = el('card-wrapped-sub');
+        if (ti) ti.textContent = vist ? 'Torna a veure el teu Wrapped' : 'El teu Wrapped ja és aquí';
+        if (su) su.textContent = vist ? 'Les teves dades de l\'any, quan vulguis. Comparteix-lo!' : 'Descobreix el teu any en dades i curiositats.';
     }
 
     global.obrirWrapped = obrirWrapped;

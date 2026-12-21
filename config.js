@@ -11,7 +11,7 @@ const CONFIG = (() => {
         PESTANYA_TEMPORADA: encodeURIComponent(`T ${TEMPORADA}`),  // per a les adreces del full
         TEMPORADES_HISTORIC: temporades,
         // Wrapped (resum personal de l'any). ACTIU:false l'amaga de la portada; ANY és el que es veu a pantalla
-        WRAPPED: { ACTIU: true, ANY: 2026 }
+        WRAPPED: { ACTIU: false, ANY: 2026 }
     };
 })();
 

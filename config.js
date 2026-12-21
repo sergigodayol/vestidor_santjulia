@@ -11,7 +11,7 @@ const CONFIG = (() => {
         PESTANYA_TEMPORADA: encodeURIComponent(`T ${TEMPORADA}`),  // per a les adreces del full
         TEMPORADES_HISTORIC: temporades,
         // Wrapped (resum personal de l'any). ACTIU:false l'amaga de la portada; ANY és el que es veu a pantalla
-        WRAPPED: { ACTIU: false, ANY: 2026, INICI: { jornada: 13 } }   // INICI: el 2026 comença a la jornada 13 de la temporada anterior (Cabrils)
+        WRAPPED: { ACTIU: true, ANY: 2026, INICI: { jornada: 13 } }   // INICI: el 2026 comença a la jornada 13 de la temporada anterior (Cabrils)
     };
 })();
 

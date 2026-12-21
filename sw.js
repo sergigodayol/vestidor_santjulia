@@ -1,6 +1,6 @@
 // Service worker del Vestidor: la interfície s'obre sense connexió i es carrega més ràpid.
 // Les dades (Supabase, full de càlcul) NO es guarden mai: sempre van a la xarxa.
-const VERSIO = 'vestidor-v5';
+const VERSIO = 'vestidor-v6';
 const BASE = ['./', 'index.html', 'dashboard.html', 'recuperar.html', 'manifest.json', 'escut.png', 'icon-192.png', 'icon-512.png', 'vendor/supabase-js-2.120.1.js', 'config.js', 'wrapped.js', 'wrapped.css'];
 
 self.addEventListener('install', (e) => {

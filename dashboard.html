@@ -17,6 +17,8 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
     <script src="vendor/supabase-js-2.120.1.js"></script>
     <script src="config.js"></script>
+    <link rel="stylesheet" href="wrapped.css">
+    <script src="wrapped.js"></script>
     
     <style>
         :root {
@@ -555,6 +557,12 @@
                 <div class="dada-rapida"><span class="dada-rapida-et">Lloc a la quiniela</span><span class="dada-rapida-val" id="dr-pos" style="color:var(--gold);">-</span></div>
                 <div class="dada-rapida"><span class="dada-rapida-et">Les teves multes</span><span class="dada-rapida-val" id="dr-multes" style="color:var(--danger-light);">-</span></div>
             </div>
+
+            <button id="card-wrapped" class="card-wrapped" onclick="obrirWrapped()" aria-label="Obre el teu Wrapped">
+                <span class="card-wrapped-any" id="card-wrapped-any">2026</span>
+                <span class="card-wrapped-text"><b>El teu Wrapped</b><span>Les teves dades i curiositats de l'any. Ja el pots veure!</span></span>
+                <span class="card-wrapped-fletxa" aria-hidden="true">›</span>
+            </button>
 
             <div class="card">
                 <h3><span class="card-icon icon-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M5 21V10a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11"/><path d="M3 21h18"/><path d="M5 14c1-1 2-1 3 0s2 1 3 0 2-1 3 0 2 1 3 0 2-1 3 0"/></svg></span> Properes Pastes</h3>
@@ -1615,6 +1623,7 @@
             const meves = nom ? multesCache.filter(m => coincideixNom(m.nom_jugador, nom)) : [];
             document.getElementById('dr-multes').textContent = `${meves.reduce((t, m) => t + (parseFloat(m.import) || 0), 0).toFixed(0)} €`;
             caixa.style.display = 'grid';
+            if (typeof mostrarCardWrapped === 'function') mostrarCardWrapped();
         }
 
         let statsPartitsJugadorsCache = null;
@@ -1687,6 +1696,7 @@
                     <div><div class="perfil-titol" style="margin:0;">Entrenos</div></div>
                     <div style="font-family:'Oswald',sans-serif; font-weight:700; font-size:var(--fs-xl); color:var(--info);">${filaE ? `${filaE.puntos_totales} pts · ${idxE + 1}.º` : '-'}</div>
                 </div>
+                ${(typeof rolUsuari !== 'undefined' && rolUsuari === 'admin' && correu && CONFIG.WRAPPED && CONFIG.WRAPPED.ACTIU) ? `<button class="btn-cta" style="width:100%; margin-top:0.8rem; background:transparent; border:1px solid var(--border-strong); color:var(--text-soft);" data-nom="${escapaHTML(nom)}" data-correu="${escapaHTML(correu)}" onclick="tancarPerfilJugador(); obrirWrapped(this.dataset.nom, this.dataset.correu)">Veure el Wrapped d'aquest jugador</button>` : ''}
                 ${meves.length ? `<div class="perfil-titol">Multes</div>` + meves.map(m => `<div class="perfil-bloc" style="margin-top:0.4rem;"><span class="fs-md">${escapaHTML(m.motiu)}</span><strong style="color:var(--danger-light);">${(parseFloat(m.import) || 0).toFixed(0)} €</strong></div>`).join('') : ''}
             `;
         }

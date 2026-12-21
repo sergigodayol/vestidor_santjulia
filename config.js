@@ -9,7 +9,9 @@ const CONFIG = (() => {
         TEMPORADA,
         TEMPORADA_BARRA: `${a}/${b}`,             // "26/27" per mostrar a pantalla
         PESTANYA_TEMPORADA: encodeURIComponent(`T ${TEMPORADA}`),  // per a les adreces del full
-        TEMPORADES_HISTORIC: temporades
+        TEMPORADES_HISTORIC: temporades,
+        // Wrapped (resum personal de l'any). ACTIU:false l'amaga de la portada; ANY és el que es veu a pantalla
+        WRAPPED: { ACTIU: true, ANY: 2026 }
     };
 })();
 

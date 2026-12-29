@@ -587,7 +587,7 @@
 
                 <div class="card">
                     <h3><span class="card-icon icon-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M17.5 5.5a7 7 0 1 0 0 13"/></svg></span> Total multes</h3>
-                    <div class="bote-total" id="resumen-multas" style="text-align: left; margin: 0.2rem 0 0.6rem 0; color: var(--danger); text-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);">0.00 €</div>
+                    <div class="bote-total" id="resumen-multas" style="text-align: left; margin: 0.2rem 0 0.6rem 0; color: var(--danger); text-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);">0 €</div>
                     <div id="resumen-multas-detall" style="margin-top: 0.4rem;"></div>
                 </div>
             </div>
@@ -719,7 +719,7 @@
         </div>
 
         <p style="color:var(--text-muted); font-size:var(--fs-md); margin-top:-0.4rem; margin-bottom:1.2rem;">
-            Resultats de la temporada i s dels partits.
+            Resultats de la temporada i detalls dels partits.
         </p>
 
         <div id="llista-partits">
@@ -763,7 +763,7 @@
         <div id="tab-multas" class="tab-content">
             <div class="card">
                 <h3><span class="card-icon icon-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M17.5 5.5a7 7 0 1 0 0 13"/></svg></span> Pot de Multes Pendents</h3>
-                <div class="bote-total" id="total-bote" style="color: var(--danger); text-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);">0.00 €</div>
+                <div class="bote-total" id="total-bote" style="color: var(--danger); text-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);">0 €</div>
             </div>
 
             <div class="card">
@@ -1392,6 +1392,25 @@
             return filaRankHTML({ nom, valor: pos.valor, unitat: unidadText === '🏆' ? 'MVPs' : unidadText, pos: index + 1, sub: forma ? `<span>Forma</span><span class="contenedor-rafaga" style="margin:0;">${forma}</span>` : '' });
         }
 
+        // Imports i ordinals en català
+        function euros(n) {
+            const v = Math.round((parseFloat(n) || 0) * 100) / 100;
+            return `${Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',')} €`;
+        }
+        const ordinal = (n) => n + (['r', 'n', 'r', 't'][n - 1] || 'è');
+
+        // El full de la temporada el demanen diverses pantalles alhora: es baixa una vegada i val un minut
+        let fullTemporada = null;
+        function llegirFullTemporada() {
+            if (fullTemporada && Date.now() - fullTemporada.quan < 60000) return fullTemporada.text;
+            const adreca = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`;
+            const entrada = { quan: Date.now() };
+            const oblida = () => { if (fullTemporada === entrada) fullTemporada = null; };
+            entrada.text = fetch(adreca).then((res) => { if (!res.ok) oblida(); return res.text(); }).catch((err) => { oblida(); throw err; });
+            fullTemporada = entrada;
+            return entrada.text;
+        }
+
         function generarFilaRankingQuiniela(pos, index) {
             const correu = pos.id_jugador.trim().toLowerCase();
             const nom = dadesPerfilsMapejades[correu] || pos.id_jugador.split('@')[0];
@@ -1623,9 +1642,9 @@
             const nom = dadesPerfilsMapejades[correu];
             const idx = rankingQuinielaCache.findIndex(r => r.id_jugador.trim().toLowerCase() === correu);
             document.getElementById('dr-punts').textContent = idx >= 0 ? rankingQuinielaCache[idx].puntos_totales : '0';
-            document.getElementById('dr-pos').innerHTML = idx >= 0 ? `${idx + 1}.º${tendenciaHTML(correu)}` : '-';
+            document.getElementById('dr-pos').innerHTML = idx >= 0 ? `${ordinal(idx + 1)}${tendenciaHTML(correu)}` : '-';
             const meves = nom ? multesCache.filter(m => coincideixNom(m.nom_jugador, nom)) : [];
-            document.getElementById('dr-multes').textContent = `${meves.reduce((t, m) => t + (parseFloat(m.import) || 0), 0).toFixed(0)} €`;
+            document.getElementById('dr-multes').textContent = euros(meves.reduce((t, m) => t + (parseFloat(m.import) || 0), 0));
             caixa.style.display = 'grid';
             if (typeof mostrarCardWrapped === 'function') mostrarCardWrapped();
         }
@@ -1634,8 +1653,7 @@
         async function carregarStatsPartitsJugadors() {
             if (statsPartitsJugadorsCache) return statsPartitsJugadorsCache;
             const sheetId = CONFIG.SHEET_ID;
-            const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`);
-            const dades = parsearCSV(await res.text());
+            const dades = parsearCSV(await llegirFullTemporada());
             const h = dades[0].map(x => x.trim().toUpperCase());
             const iN = h.indexOf('JUGADOR'), iPJ = h.indexOf('PARTITS JUGATS'), iG = h.indexOf('GOLS'), iTG = h.indexOf('TG'), iTV = h.indexOf('TV');
             const llista = [];
@@ -1679,8 +1697,8 @@
             const bloc = (et, val, color) => `<div class="dada-rapida"><span class="dada-rapida-et">${et}</span><span class="dada-rapida-val" style="${color ? 'color:' + color + ';' : ''}">${val}</span></div>`;
             const etiqueta = idxQ === 0 ? '<span class="perfil-etiqueta">Líder de la quiniela</span>' : '';
             const graella = partits
-                ? bloc('Partits', partits.pj) + bloc('Gols', partits.gols) + bloc('MVPs', mvps, 'var(--gold)') + bloc('Targ. grogues', partits.tg, 'var(--gold)') + bloc('Targ. vermelles', partits.tv, 'var(--danger-light)') + bloc('Multes', `${totalMultes.toFixed(0)} €`, 'var(--danger-light)')
-                : bloc('MVPs', mvps, 'var(--gold)') + bloc('Multes', `${totalMultes.toFixed(0)} €`, 'var(--danger-light)');
+                ? bloc('Partits', partits.pj) + bloc('Gols', partits.gols) + bloc('MVPs', mvps, 'var(--gold)') + bloc('Targ. grogues', partits.tg, 'var(--gold)') + bloc('Targ. vermelles', partits.tv, 'var(--danger-light)') + bloc('Multes', euros(totalMultes), 'var(--danger-light)')
+                : bloc('MVPs', mvps, 'var(--gold)') + bloc('Multes', euros(totalMultes), 'var(--danger-light)');
 
             cont.innerHTML = `
                 <div class="perfil-carta">
@@ -1693,12 +1711,12 @@
                 <div class="perfil-titol">Temporada ${CONFIG.TEMPORADA}</div>
                 <div class="perfil-graella">${graella}</div>
                 <div class="perfil-bloc">
-                    <div><div class="perfil-titol" style="margin:0;">Quiniela</div><div style="font-size:var(--fs-sm); color:var(--text-muted); margin-top:3px;">${filaQ ? `${filaQ.plens || 0} plens · ${filaQ.encerts_p10 || 0} encerts p10` : 'Sense dades encara'}</div></div>
-                    <div style="font-family:'Oswald',sans-serif; font-weight:700; font-size:var(--fs-xl); color:var(--gold);">${filaQ ? `${filaQ.puntos_totales} pts · ${idxQ + 1}.º` : '-'}</div>
+                    <div><div class="perfil-titol" style="margin:0;">Quiniela</div><div style="font-size:var(--fs-sm); color:var(--text-muted); margin-top:3px;">${filaQ ? `${filaQ.plens || 0} ${filaQ.plens === 1 ? 'ple' : 'plens'} · ${filaQ.encerts_p10 || 0} encerts p10` : 'Sense dades encara'}</div></div>
+                    <div style="font-family:'Oswald',sans-serif; font-weight:700; font-size:var(--fs-xl); color:var(--gold);">${filaQ ? `${filaQ.puntos_totales} pts · ${ordinal(idxQ + 1)}` : '-'}</div>
                 </div>
                 <div class="perfil-bloc">
                     <div><div class="perfil-titol" style="margin:0;">Entrenos</div></div>
-                    <div style="font-family:'Oswald',sans-serif; font-weight:700; font-size:var(--fs-xl); color:var(--info);">${filaE ? `${filaE.puntos_totales} pts · ${idxE + 1}.º` : '-'}</div>
+                    <div style="font-family:'Oswald',sans-serif; font-weight:700; font-size:var(--fs-xl); color:var(--info);">${filaE ? `${filaE.puntos_totales} pts · ${ordinal(idxE + 1)}` : '-'}</div>
                 </div>
                 ${(typeof rolUsuari !== 'undefined' && rolUsuari === 'admin' && correu && CONFIG.WRAPPED && CONFIG.WRAPPED.ACTIU) ? `<button class="btn-cta" style="width:100%; margin-top:0.8rem; background:transparent; border:1px solid var(--border-strong); color:var(--text-soft);" data-nom="${escapaHTML(nom)}" data-correu="${escapaHTML(correu)}" onclick="tancarPerfilJugador(); obrirWrapped(this.dataset.nom, this.dataset.correu)">Veure el Wrapped d'aquest jugador</button>` : ''}
                 ${meves.length ? `<div class="perfil-titol">Multes</div>` + meves.map(m => `<div class="perfil-bloc" style="margin-top:0.4rem;"><span class="fs-md">${escapaHTML(m.motiu)}</span><strong style="color:var(--danger-light);">${(parseFloat(m.import) || 0).toFixed(0)} €</strong></div>`).join('') : ''}
@@ -1917,11 +1935,7 @@ async function carregarPartitsResums() {
         // 1. GOOGLE SHEETS: calendari/resultats
         // ----------------------------------------------------
 
-        const url =
-            `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`;
-
-        const res = await fetch(url);
-        const csv = await res.text();
+        const csv = await llegirFullTemporada();
 
         const dades = parsearCSV(csv);
 
@@ -2411,11 +2425,7 @@ async function carregarJornadesAdminResums() {
 
     try {
 
-        const url =
-            `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`;
-
-        const res = await fetch(url);
-        const csv = await res.text();
+        const csv = await llegirFullTemporada();
 
         const dades = parsearCSV(csv);
 
@@ -2884,9 +2894,10 @@ async function eliminarResumPartit() {
             const ini = inicialsRival(nom).replace(/[^A-Z0-9]/g, '');
             const escutSVG = `<svg viewBox="0 0 100 120" width="${mida}" height="${mida}" style="position:absolute; inset:0;" aria-hidden="true"><path d="M8 8 H92 V62 C92 92 70 108 50 116 C30 108 8 92 8 62 Z" fill="#0b3d7a" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/><text x="50" y="68" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="34" fill="#ffffff">${ini}</text></svg>`;
             const fitxer = normalitzarNomRival(nom).toLowerCase().replace(/ /g, '_');
-            // Ordre de cerca: escuts/<rival>.png, .webp, .jpg, .jpeg al repositori; després la FCF; si no, les inicials
-            const cami = [`escuts/${fitxer}.png`, `escuts/${fitxer}.webp`, `escuts/${fitxer}.jpg`, `escuts/${fitxer}.jpeg`].concat(url ? [url] : []);
-            const img = `<img src="${cami[0]}" data-cua="${cami.slice(1).join('|')}" alt="" referrerpolicy="no-referrer" style="position:absolute; inset:0; width:${mida}px; height:${mida}px; object-fit:contain; display:none;" onload="this.style.display='block'; this.previousElementSibling.style.display='none';" onerror="escutSeguent(this)">`;
+            // Ordre de cerca: fitxer propi a escuts/ (apuntat a CONFIG.ESCUTS_LOCALS); després la FCF; si no, les inicials
+            const propis = (CONFIG.ESCUTS_LOCALS || []).filter(f => f.replace(/\.\w+$/, '') === fitxer).map(f => `escuts/${f}`);
+            const cami = propis.concat(url ? [url] : []);
+            const img = !cami.length ? '' : `<img src="${cami[0]}" data-cua="${cami.slice(1).join('|')}" alt="" referrerpolicy="no-referrer" style="position:absolute; inset:0; width:${mida}px; height:${mida}px; object-fit:contain; display:none;" onload="this.style.display='block'; this.previousElementSibling.style.display='none';" onerror="escutSeguent(this)">`;
             return `<div style="position:relative; width:${mida}px; height:${mida}px; margin:0 auto;">${escutSVG}${img}</div>`;
         }
 
@@ -2904,8 +2915,7 @@ async function eliminarResumPartit() {
         // Primer partit de la T 26-27 que encara no té resultat
         async function obtenirProximPartit() {
             const sheetId = CONFIG.SHEET_ID;
-            const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`);
-            const dades = parsearCSV(await res.text());
+            const dades = parsearCSV(await llegirFullTemporada());
             if (!dades || dades.length < 2) return null;
             const h = dades[0].map(x => x.trim().toUpperCase());
             const iJ = h.indexOf('JORNADA'), iR = h.indexOf('RIVAL'), iRes = h.indexOf('RESULTAT');
@@ -3241,7 +3251,7 @@ async function eliminarResumPartit() {
             
             const { error } = await clienteSupabase.from('multas').insert([{ nom_jugador: nom, motiu: motiu, import: valImport }]);
             if(!error) { 
-                msgM.style.color = 'var(--success)'; msgM.textContent = `¡Sanció aplicada! 💸`; 
+                msgM.style.color = 'var(--success)'; msgM.textContent = `Sanció aplicada! 💸`; 
                 document.getElementById('select-admin-multa-nom').value = ''; 
                 document.getElementById('multa-motiu').value = ''; 
                 document.getElementById('multa-import').value = ''; 
@@ -3259,7 +3269,7 @@ async function eliminarResumPartit() {
 
         async function cargarQuinielasCompanys() {
             const listaCompanysEl = document.getElementById('lista-quinielas-companys');
-            if (!porraBloqueadaActualmente) { listaCompanysEl.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--warning);"><p style="font-size:var(--fs-xxl); margin:0 0 0.5rem 0;">🔒</p><p style="margin:0; font-size:var(--fs-lg); font-weight:bold;">Bitllets ocults temporandament</p></div>`; return; }
+            if (!porraBloqueadaActualmente) { listaCompanysEl.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--warning);"><p style="font-size:var(--fs-xxl); margin:0 0 0.5rem 0;">🔒</p><p style="margin:0; font-size:var(--fs-lg); font-weight:bold;">Bitllets ocults temporalment</p></div>`; return; }
             const { data: quinielas } = await clienteSupabase.from('quinieles').select('*').eq('jornada', numeroJornadaGlobal).neq('id_jugador', 'CARTEL');
             if(!quinielas || quinielas.length === 0) { listaCompanysEl.innerHTML = estatBuit('Cap company ha enviat la quiniela encara.'); return; }
             let html = '';
@@ -3367,7 +3377,7 @@ async function eliminarResumPartit() {
             }
             msgMvp.style.color = 'var(--primary)'; msgMvp.textContent = 'Enviant el teu vot...'; msgMvp.style.display = 'block';
             const { error } = await clienteSupabase.from('vots_mvp').upsert({ id_jugador: emailUsuario, jornada: etiquetaMvpActiva, nominat: seleccionat }, { onConflict: 'id_jugador,jornada' });
-            if(!error) { msgMvp.style.color = 'var(--success)'; msgMvp.textContent = `¡Vot enviat!`; celebrar(); setTimeout(() => { cargarRankingMVP(); cargarVotMVPExistente(); }, 1200); }
+            if(!error) { msgMvp.style.color = 'var(--success)'; msgMvp.textContent = `Vot enviat!`; celebrar(); setTimeout(() => { cargarRankingMVP(); cargarVotMVPExistente(); }, 1200); }
             else { msgMvp.style.color = 'var(--danger)'; msgMvp.textContent = (error.message || 'No s\'ha pogut desar el vot.'); msgMvp.style.display = 'block'; }
         }
 
@@ -3624,7 +3634,7 @@ async function eliminarResumPartit() {
             return `
                 <div class="multa-item">
                     <span>${titol} ${botoBorrar}</span>
-                    <span style="color:var(--danger); font-weight:bold; white-space:nowrap;">${escHTML(m.import)} €</span>
+                    <span style="color:var(--danger); font-weight:bold; white-space:nowrap;">${euros(m.import)}</span>
                 </div>`;
         }
 
@@ -3663,15 +3673,15 @@ async function eliminarResumPartit() {
                     <div class="grup-multes${obert ? ' obert' : ''}">
                         <div class="grup-multes-cap" data-nom="${escHTML(g.nom)}" onclick="toggleJugadorMultes(this.dataset.nom)">
                             <div class="player-info" style="gap:10px;">
-                                <span class="medalla" style="width:25px;">${idx + 1}.º</span>
+                                <span class="medalla" style="width:25px;">${ordinal(idx + 1)}</span>
                                 ${getAvatar(g.nom, 28)}
                                 <div>
                                     <strong class="fs-md">${escHTML(g.nom)}</strong>
-                                    <small>${g.multes.length} multa${g.multes.length === 1 ? '' : 's'}</small>
+                                    <small>${g.multes.length} ${g.multes.length === 1 ? 'multa' : 'multes'}</small>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px;">
-                                <span class="grup-multes-total">${g.total.toFixed(2)} €</span>
+                                <span class="grup-multes-total">${euros(g.total)}</span>
                                 <span class="grup-multes-fletxa">▼</span>
                             </div>
                         </div>
@@ -3703,7 +3713,7 @@ async function eliminarResumPartit() {
 
             multesCache = multas || [];
             const suma = multesCache.reduce((total, m) => total + (parseFloat(m.import) || 0), 0);
-            const text = `${suma.toFixed(2)} €`;
+            const text = euros(suma);
             if (boteEl) boteEl.textContent = text;
             if (resumenInicioBoteEl) resumenInicioBoteEl.textContent = text;
 
@@ -3715,7 +3725,7 @@ async function eliminarResumPartit() {
                     multesCache.forEach(m => { const c = nomOficial(m.nom_jugador); perJugador[c] = (perJugador[c] || 0) + (parseFloat(m.import) || 0); });
                     const [nomTop, impTop] = Object.entries(perJugador).sort((a, b) => b[1] - a[1])[0];
                     detall.innerHTML = `<div class="dada-linia"><span>Sancions</span><span>${multesCache.length}</span></div>
-                        <div class="dada-linia"><span>Més multat</span><span>${escapaHTML(nomCurt(nomTop))} · ${impTop.toFixed(0)} €</span></div>`;
+                        <div class="dada-linia"><span>Més multat</span><span>${escapaHTML(nomCurt(nomTop))} · ${euros(impTop)}</span></div>`;
                 }
             }
 
@@ -3725,12 +3735,10 @@ async function eliminarResumPartit() {
 
         async function cargarEstadisticas() {
             const sheetId = CONFIG.SHEET_ID;
-            const urlLliga = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${CONFIG.PESTANYA_TEMPORADA}`;
             const urlGlobal = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=JUGADORS%20(GLOBALS)`;
 
             try {
-                const resLliga = await fetch(urlLliga);
-                const csvLliga = await resLliga.text();
+                const csvLliga = await llegirFullTemporada();
                 const dadesLliga = parsearCSV(csvLliga);
 
                 const resGlobal = await fetch(urlGlobal);
@@ -3992,7 +4000,7 @@ async function eliminarResumPartit() {
                     const noves = meves.filter(m => !(vistes.multes || []).includes(String(m.id)));
                     if (noves.length) {
                         hiHaNoves = true;
-                        const detall = noves.slice(0, 3).map(m => `${escHTML(m.motiu || 'sense motiu')} (${(parseFloat(m.import) || 0).toFixed(2)} €)`).join('; ');
+                        const detall = noves.slice(0, 3).map(m => `${escHTML(m.motiu || 'sense motiu')} (${euros(m.import)})`).join('; ');
                         items.push({ icona: '💸', text: `${noves.length === 1 ? 'Tens una multa nova' : 'Tens ' + noves.length + ' multes noves'}: ${detall}`, html: true, tab: 'multas', boto: 'Veure-ho' });
                     }
                     // 4) Punts d'entreno nous

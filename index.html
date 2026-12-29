@@ -227,7 +227,7 @@
                 // 2. Insertem el nom real creuat amb el correu electrònic a la nova taula
                 await clienteSupabase.from('perfils').insert([{ id_jugador: email, nom_real: nomReal }]);
                 
-                msg.style.color = '#10b981'; msg.textContent = "¡Compte creat! Inicia sessió ara mateix per comprovar-ho."; msg.style.display = 'block';
+                msg.style.color = '#10b981'; msg.textContent = "Compte creat! Inicia sessió ara mateix per comprovar-ho."; msg.style.display = 'block';
                 
                 // Resetegem el formulari a mode login
                 setTimeout(() => {

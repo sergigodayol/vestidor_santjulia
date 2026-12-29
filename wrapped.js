@@ -406,7 +406,7 @@
 
     /* ---------- Frases i petits ajudants de text ---------- */
     const pl = (n, s, p) => n === 1 ? s : p;
-    const ordinal = (n) => n + '.º';
+    const ordinal = (n) => n + (['r', 'n', 'r', 't'][n - 1] || 'è');
     const tempEtiqueta = (t) => t ? String(t).replace(/^T\s*/, '').replace('-', '/') : '';
     const mcurt = (n) => (typeof nomCurt === 'function' ? nomCurt(titol(n)) : titol(n));
     const rival = (r) => esc(titol(r));

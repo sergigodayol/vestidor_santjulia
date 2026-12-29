@@ -5,6 +5,8 @@ const CONFIG = (() => {
     const temporades = [];                        // T 11-12 ... temporada actual (per a l'historial)
     for (let y = 11; y <= a; y++) temporades.push(`T ${y}-${String(y + 1).padStart(2, '0')}`);
     return {
+        // Escuts propis de rivals a la carpeta escuts/, p. ex. ['cabrils.png']
+        ESCUTS_LOCALS: [],
         SHEET_ID: '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo',
         TEMPORADA,
         TEMPORADA_BARRA: `${a}/${b}`,             // "26/27" per mostrar a pantalla

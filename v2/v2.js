@@ -69,7 +69,7 @@ function pintarMarc(tab) {
     document.body.classList.toggle('v2-inici', p === 'inici');
     const senseTitol = p === 'inici' || (p === 'jo' && s !== 'gestio');
     $('.v2-titol', cap).innerHTML = senseTitol ? '' : `<h1>${s === 'gestio' ? 'Gestió' : d.nom}</h1>${d.peu ? `<p>${d.peu}</p>` : ''}`;
-    franjaCap.style.display = senseTitol ? 'none' : '';
+    franjaCap.style.display = p === 'jo' && s !== 'gestio' ? 'none' : '';
 }
 function obrirRuta() {
     const [p, s] = location.hash.slice(1).split('/');
@@ -117,7 +117,7 @@ window.renderitzarPartitsResums = function () {
 // --- Portada: crida a la quiniela i últims partits ---
 const crida = crea('<div class="v2-crida" style="display:none"><div><b>Et falta la quiniela</b><span></span></div><button type="button">Fer-la</button></div>');
 const ultims = crea('<div class="v2-bloc" style="display:none"><div class="v2-bloc-cap"><h2>Últims partits</h2><button type="button" class="v2-enllac">Tots</button></div><div></div></div>');
-$('#tab-inicio').prepend($('#card-proxim'), crea('<div class="v2-franja v2-inici-franja"></div>'), crida, ultims);
+$('#tab-inicio').prepend($('#card-proxim'), crida, ultims);
 $('button', crida).onclick = () => anar('quiniela');
 $('button', ultims).onclick = () => anar('partits');
 

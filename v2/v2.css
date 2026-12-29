@@ -31,20 +31,21 @@ header > .btn-hamburguesa, header > .header-logo, header > .header-text, #menu-l
 .v2-segment button { flex:1; min-height:44px; border:0; border-radius:9px; background:none; color:var(--text-muted); font:700 14px Inter,sans-serif; cursor:pointer; }
 .v2-segment button[aria-selected="true"] { background:var(--gold); color:#10131c; }
 
-/* Portada */
-.v2-inici #card-proxim { margin:-20px -20px 20px; border:0; border-radius:0; background:var(--primary) !important; padding:0 24px 22px !important; text-align:left !important; }
+/* Portada: el proper partit en una targeta compacta */
+.v2-inici #card-proxim { margin:0 0 16px; border:0; border-radius:12px; background:var(--primary) !important; padding:14px 16px 6px !important; text-align:left !important; }
 .v2-inici #card-proxim::before, .v2-inici #card-proxim::after { display:none; }
 .v2-inici #card-proxim > div:first-child span:first-child { color:#e3efff !important; }
-#proxim-equips { display:block !important; text-align:left; }
+#proxim-equips { display:flex !important; flex-wrap:wrap; align-items:baseline; column-gap:8px; margin-top:10px !important; }
 #proxim-equips > div > :not(:last-child) { display:none !important; }
-#proxim-equips > div > div:last-child { margin:0 !important; font-size:clamp(34px,12vw,56px) !important; line-height:1.05 !important; }
-#proxim-equips > div:nth-child(2) { font-size:30px !important; line-height:1.2; }
-#card-proxim button, #card-proxim a { color:#fff !important; background:transparent !important; border:1px solid rgba(255,255,255,.55) !important; min-height:44px; }
+#proxim-equips > div > div:last-child { margin:0 !important; font-size:24px !important; line-height:1.2 !important; }
+#proxim-equips > div:nth-child(2) { font-size:16px !important; }
 #card-proxim span, #card-proxim p { color:#e3efff; }
 #card-proxim #proxim-jornada { color:#10131c !important; }
-#txt-partido-detalles { color:#e3efff !important; text-align:left; }
-.v2-inici-franja { display:none; }
-.v2-inici .v2-inici-franja { display:block; margin:-20px -20px 20px; }
+#txt-partido-detalles { color:#e3efff !important; margin-top:4px !important; font-size:13px !important; }
+#historial-rival-bloc { border-top:1px solid rgba(255,255,255,.2) !important; margin-top:10px !important; padding-top:8px !important; text-align:left !important; }
+#historial-rival-bloc div { justify-content:flex-start !important; margin-bottom:0 !important; color:#e3efff !important; }
+#historial-rival-bloc > span:first-child { display:none; }
+#card-proxim button { width:auto !important; min-height:44px; padding:0 !important; margin:0 !important; background:transparent !important; border:0 !important; color:#fff !important; font-size:13px !important; text-decoration:underline; }
 .v2-crida { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--gold); color:#10131c; border-radius:12px; padding:14px 16px; margin-bottom:20px; }
 .v2-crida b { display:block; font:700 20px Oswald,sans-serif; }
 .v2-crida span { font-size:13px; }
@@ -97,8 +98,6 @@ details.v2-mes summary { min-height:44px; display:flex; align-items:center; curs
 .sub-tabs .sub-btn.active { color:var(--text) !important; border-bottom-color:var(--gold) !important; }
 .v2-menu { display:flex; flex-direction:column; }
 .v2-menu button.v2-fila { grid-template-columns:minmax(0,1fr) auto; }
-.v2-inici #card-proxim { box-shadow:0 0 0 100vmax var(--primary); clip-path:inset(0 -100vmax); }
-.v2-inici .v2-inici-franja { margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); }
 #card-novetats.v2-buida { display:none !important; }
 /* A la 2.0 l'arxiu surt a dalt de Joc: les targetes plegades antigues sobren */
 #arxiu-quiniela, #arxiu-entrenos { display:none !important; }

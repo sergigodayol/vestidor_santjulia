@@ -1,40 +1,26 @@
-// Vestidor 2.0: navegació de 5 pestanyes i vistes noves damunt de la lògica de dashboard.html
+// Vestidor 2.0: les pestanyes de sempre, amb el disseny i les vistes noves damunt de la lògica de dashboard.html
 (() => {
 const $ = (s, el = document) => el.querySelector(s);
 const crea = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
-const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const PESTANYES = {
-    inici: { nom: 'Inici', ico: ico('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'), sub: [['inicio', '']] },
-    partits: { nom: 'Partits', ico: ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), sub: [['partits', 'Resultats'], ['stats', 'Estadístiques']] },
-    joc: { nom: 'Joc', ico: ico('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a4 4 0 0 0 4 4M16 6h4a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>'), sub: [['quiniela', 'Quiniela'], ['mvp', 'MVP'], ['entrenos', 'Entrenos']], peu: 'Quiniela, MVP i entrenos' },
-    vestidor: { nom: 'Vestidor', ico: ico('<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/>'), sub: [['multas', 'Multes'], ['fisio', 'Fisio'], ['plantilla', 'Plantilla']], peu: 'Multes, fisio i plantilla' },
-    jo: { nom: 'Jo', ico: ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'), sub: [['jo', '']] }
-};
-const rutaDe = (tab) => tab === 'gestio' ? ['jo', 'gestio'] : (() => {
-    for (const [p, d] of Object.entries(PESTANYES)) if (d.sub.some((s) => s[0] === tab)) return [p, tab];
-    return ['inici', 'inicio'];
-})();
-const ultim = {};   // última secció vista dins de cada pestanya
+const TITOLS = { inicio: '', quiniela: 'Quiniela', mvp: 'MVP', entrenos: 'Entrenos', partits: 'Partits', stats: 'Estadístiques', multas: 'Multes', fisio: 'Fisio', gestio: 'Gestió', plantilla: 'Plantilla', jo: '' };
+const rutaDe = (tab) => tab === 'inicio' ? 'inici' : tab;
 
 // --- Seccions noves ---
 const contenidor = $('.container');
 contenidor.append(crea('<div id="tab-plantilla" class="tab-content"><div id="v2-plantilla"></div></div>'), crea('<div id="tab-jo" class="tab-content"><div id="v2-jo"></div></div>'));
-const segment = crea('<div class="v2-segment" role="tablist"></div>');
-contenidor.prepend(segment);
-
 const cap = $('header');
 cap.append(crea('<div class="v2-marca"><img src="escut.png" alt=""><div><b>CF Sant Julià</b><span>Temporada <span data-temporada></span></span></div></div>'), crea('<div class="v2-titol"></div>'));
 $('[data-temporada]', cap.querySelector('.v2-marca')).textContent = CONFIG.TEMPORADA_BARRA;
 cap.after(crea('<div class="v2-franja"></div>'));
 const franjaCap = cap.nextElementSibling;
 
-const nav = crea('<nav class="v2-nav" aria-label="Seccions"></nav>');
-Object.entries(PESTANYES).forEach(([id, d]) => {
-    const b = crea(`<button type="button" data-p="${id}">${d.ico}<span>${d.nom}</span></button>`);
-    b.onclick = () => anar(ultim[id] || d.sub[0][0]);
-    nav.append(b);
+// Les dues pantalles noves entren al menú lateral, sense tocar les pestanyes de sempre
+const llistaMenu = $('#barra-navegacion-principal');
+[['jo', 'El meu perfil'], ['plantilla', 'Plantilla']].forEach(([id, nom]) => {
+    const b = crea(`<button type="button" class="drawer-item" data-tab="${id}"><span>${nom}</span></button>`);
+    b.onclick = () => { window.cambiarPestaña(id); propies[id](); };
+    llistaMenu.append(b);
 });
-document.body.append(nav);
 
 // Obre una secció amb les mateixes càrregues que feia el menú antic
 const propies = { plantilla: pintarPlantilla, jo: pintarJo };
@@ -50,31 +36,19 @@ window.cambiarPestaña = function (tab, boto) {
     original(tab, boto);
     pintarMarc(tab);
     if (!desDelNavegador) {
-        const [p, s] = rutaDe(tab);
-        const h = '#' + (s === PESTANYES[p].sub[0][0] ? p : p + '/' + s);
+        const h = '#' + rutaDe(tab);
         if (location.hash !== h) history[location.hash ? 'pushState' : 'replaceState'](null, '', location.pathname + location.search + h);
     }
 };
 function pintarMarc(tab) {
-    const [p, s] = rutaDe(tab), d = PESTANYES[p];
-    if (s !== 'gestio') ultim[p] = s;
-    nav.querySelectorAll('button').forEach((b) => b.toggleAttribute('aria-current', false));
-    $(`button[data-p="${p}"]`, nav).setAttribute('aria-current', 'page');
-    segment.innerHTML = '';
-    if (s !== 'gestio' && d.sub.length > 1) d.sub.forEach(([id, nom]) => {
-        const b = crea(`<button type="button" role="tab" aria-selected="${id === s}">${nom}</button>`);
-        b.onclick = () => anar(id);
-        segment.append(b);
-    });
-    document.body.classList.toggle('v2-inici', p === 'inici');
-    const senseTitol = p === 'inici' || (p === 'jo' && s !== 'gestio');
-    $('.v2-titol', cap).innerHTML = senseTitol ? '' : `<h1>${s === 'gestio' ? 'Gestió' : d.nom}</h1>${d.peu ? `<p>${d.peu}</p>` : ''}`;
-    franjaCap.style.display = p === 'jo' && s !== 'gestio' ? 'none' : '';
+    document.body.classList.toggle('v2-inici', tab === 'inicio');
+    $('.v2-titol', cap).innerHTML = TITOLS[tab] ? `<h1>${TITOLS[tab]}</h1>` : '';
+    franjaCap.style.display = tab === 'jo' ? 'none' : '';
 }
 function obrirRuta() {
-    const [p, s] = location.hash.slice(1).split('/');
-    const d = PESTANYES[p] || PESTANYES.inici;
-    const tab = s && (d.sub.some((x) => x[0] === s) || (s === 'gestio' && $('#btn-gestio-admin'))) ? s : d.sub[0][0];
+    const h = location.hash.slice(1);
+    let tab = h === 'inici' || !(h in TITOLS) ? 'inicio' : h;
+    if (tab === 'gestio' && !$('#btn-gestio-admin')) tab = 'inicio';
     desDelNavegador = true;
     if (typeof tancarPerfilJugador === 'function') tancarPerfilJugador();
     anar(tab);
@@ -228,5 +202,5 @@ const espera = setInterval(() => {
     }, 1200);
 }, 250);
 // En tornar a la portada es torna a mirar si falta la quiniela
-nav.querySelector('[data-p="inici"]').addEventListener('click', () => { pintarCrida(); });
+document.querySelectorAll('[data-tab="inicio"]').forEach((b) => b.addEventListener('click', () => { pintarCrida(); }));
 })();

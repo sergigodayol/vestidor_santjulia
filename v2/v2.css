@@ -1,0 +1,102 @@
+/* Vestidor 2.0 — «Dia de partit» */
+:root { --bg:#0a1020; --surface:#111a31; --surface-hover:#17223f; --border:#26314d; --border-strong:#3a4768;
+  --primary:#1759a8; --primary-deep:#10447f; --warning:#ffc629; --gold:#ffc629; --text:#f5f7fb; --text-muted:#9aa8c4; --primary-light:#8cc4ff; }
+html { background:var(--bg); }
+body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+h1,h2,h3 { text-wrap:balance; }
+
+/* Capçalera: bloc blau + franja senyera */
+header { background:var(--primary); backdrop-filter:none; -webkit-backdrop-filter:none; border:0; box-shadow:none; position:static;
+  display:block; padding:calc(18px + env(safe-area-inset-top)) 24px 20px; }
+header > .btn-hamburguesa, header > .header-logo, header > .header-text, #menu-lateral, #menu-fons { display:none !important; }
+.v2-marca, .v2-titol { max-width:752px; margin:0 auto; }
+.v2-marca { display:flex; align-items:center; gap:12px; }
+.v2-marca img { width:42px; height:42px; object-fit:contain; }
+.v2-marca b { display:block; font:700 20px/1.1 Oswald,sans-serif; text-transform:uppercase; }
+.v2-marca span { font-size:12px; color:#e3efff; }
+.v2-titol h1 { margin:16px auto 0; font:700 44px/1.05 Oswald,sans-serif; text-transform:uppercase; }
+.v2-titol p { margin:4px 0 0; font-size:13px; color:#e3efff; }
+.v2-titol:empty { display:none; }
+.v2-franja { height:12px; background:repeating-linear-gradient(90deg,#ffc629 0 22px,#d7263d 22px 44px); }
+.container { padding:20px 20px 0; }
+
+/* Targetes més planes */
+.card { border-radius:12px; box-shadow:none; }
+.card-icon { display:none; }
+.card h3 { font-size:20px; font-weight:500; letter-spacing:0; }
+
+/* Selector de secció */
+.v2-segment { display:flex; gap:4px; background:var(--surface); border-radius:12px; padding:4px; margin-bottom:16px; }
+.v2-segment:empty { display:none; }
+.v2-segment button { flex:1; min-height:44px; border:0; border-radius:9px; background:none; color:var(--text-muted); font:700 14px Inter,sans-serif; cursor:pointer; }
+.v2-segment button[aria-selected="true"] { background:var(--gold); color:#10131c; }
+
+/* Portada */
+.v2-inici #card-proxim { margin:-20px -20px 20px; border:0; border-radius:0; background:var(--primary) !important; padding:0 24px 22px !important; text-align:left !important; }
+.v2-inici #card-proxim::before, .v2-inici #card-proxim::after { display:none; }
+.v2-inici #card-proxim > div:first-child span:first-child { color:#e3efff !important; }
+#proxim-equips { display:block !important; text-align:left; }
+#proxim-equips > div > :not(:last-child) { display:none !important; }
+#proxim-equips > div > div:last-child { margin:0 !important; font-size:clamp(34px,12vw,56px) !important; line-height:1.05 !important; }
+#proxim-equips > div:nth-child(2) { font-size:30px !important; line-height:1.2; }
+#card-proxim button, #card-proxim a { color:#fff !important; background:transparent !important; border:1px solid rgba(255,255,255,.55) !important; min-height:44px; }
+#card-proxim span, #card-proxim p { color:#e3efff; }
+#card-proxim #proxim-jornada { color:#10131c !important; }
+#txt-partido-detalles { color:#e3efff !important; text-align:left; }
+.v2-inici-franja { display:none; }
+.v2-inici .v2-inici-franja { display:block; margin:-20px -20px 20px; }
+.v2-crida { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--gold); color:#10131c; border-radius:12px; padding:14px 16px; margin-bottom:20px; }
+.v2-crida b { display:block; font:700 20px Oswald,sans-serif; }
+.v2-crida span { font-size:13px; }
+.v2-crida button { min-height:44px; padding:0 20px; border:0; border-radius:8px; background:#10131c; color:#fff; font:700 14px Inter,sans-serif; cursor:pointer; }
+.v2-bloc { margin-bottom:20px; }
+.v2-bloc-cap { display:flex; justify-content:space-between; align-items:center; }
+.v2-bloc-cap h2 { margin:0; font:500 20px Oswald,sans-serif; }
+.v2-enllac { min-height:44px; min-width:44px; background:none; border:0; color:var(--primary-light); font:600 13px Inter,sans-serif; cursor:pointer; }
+
+/* Files (resultats, plantilla, menú de Jo) */
+.v2-fila { display:grid; grid-template-columns:56px minmax(0,1fr) auto; gap:12px; align-items:center; border-top:1px solid var(--border); padding:12px 0; min-height:52px; }
+.v2-fila .m { font:700 24px Oswald,sans-serif; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.v2-fila .r { font-size:14px; }
+.v2-fila small { display:block; color:var(--text-muted); font-size:12px; margin-top:2px; }
+.v2-V { color:#5ee08e; } .v2-E { color:var(--gold); } .v2-D { color:#ff8593; }
+.v2-res { font:700 12px Inter,sans-serif; text-align:right; }
+.v2-fila .partit-gols { grid-column:2 / -1; margin:0; text-align:left; }
+button.v2-fila { width:100%; background:none; border-width:1px 0 0; border-style:solid; color:var(--text); text-align:left; font-family:inherit; cursor:pointer; grid-template-columns:40px minmax(0,1fr) auto; }
+
+/* Partits */
+.v2-resum { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:16px; text-align:center; }
+.v2-resum div { background:var(--surface); border-radius:12px; padding:10px 4px; }
+.v2-resum b { display:block; font:700 24px Oswald,sans-serif; white-space:nowrap; }
+.v2-resum span { font-size:12px; color:var(--text-muted); }
+.v2-seguent { background:var(--gold); color:#10131c; border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+.v2-seguent b { display:block; font:700 24px Oswald,sans-serif; }
+.v2-seguent span { font-size:13px; font-weight:600; }
+#tab-partits > .card { background:none; border:0; padding:0; }
+#tab-partits > .card > div:first-child, #tab-partits > .card > p { display:none !important; }
+details.v2-mes summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--primary-light); font-size:14px; font-weight:600; }
+
+/* Jo */
+.v2-jo-cap { position:relative; margin:-20px -20px 16px; background:var(--primary); height:250px; overflow:hidden; }
+.v2-jo-cap img.v2-retall { position:absolute; right:12px; bottom:0; height:94%; max-width:62%; object-fit:contain; object-position:bottom; filter:drop-shadow(0 8px 18px rgba(0,0,0,.45)); }
+.v2-jo-cap h1 { position:absolute; left:24px; bottom:18px; margin:0; max-width:55%; font:700 40px/1.05 Oswald,sans-serif; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,.6); z-index:1; }
+.v2-graella { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:16px; }
+.v2-graella .dada-rapida { text-align:center; }
+
+/* Barra inferior: 5 pestanyes */
+#barra-inferior { display:none !important; }
+.v2-nav { position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; justify-content:center; background:#0d1528; border-top:1px solid var(--border); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.v2-nav button { flex:1; max-width:120px; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; background:none; border:0; color:var(--text-muted); font:600 12px Inter,sans-serif; cursor:pointer; }
+.v2-nav button[aria-current="page"] { color:var(--gold); }
+.v2-nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.v2-nav button:focus-visible, .v2-segment button:focus-visible, .v2-fila:focus-visible { outline:2px solid var(--gold); outline-offset:-2px; }
+
+/* Subseccions: més discretes que el selector principal */
+.sub-tabs { background:none !important; border:0 !important; border-bottom:1px solid var(--border) !important; border-radius:0 !important; padding:0 !important; box-shadow:none !important; }
+.sub-tabs .sub-btn { background:none !important; box-shadow:none !important; min-height:44px; border-radius:0 !important; border-bottom:3px solid transparent !important; }
+.sub-tabs .sub-btn.active { color:var(--text) !important; border-bottom-color:var(--gold) !important; }
+.v2-menu { display:flex; flex-direction:column; }
+.v2-menu button.v2-fila { grid-template-columns:minmax(0,1fr) auto; }
+.v2-inici #card-proxim { box-shadow:0 0 0 100vmax var(--primary); clip-path:inset(0 -100vmax); }
+.v2-inici .v2-inici-franja { margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); }
+#card-novetats.v2-buida { display:none !important; }

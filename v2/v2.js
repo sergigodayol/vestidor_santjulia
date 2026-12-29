@@ -148,6 +148,32 @@ function senseDuplicat() {
 }
 new MutationObserver(senseDuplicat).observe(novetats, { childList: true });
 
+// --- Classificacions d'abans del reinici: a la vista a Joc ---
+const arxius = [['quiniela', 'tab-quiniela', (f) => dadesPerfilsMapejades[f.clau.trim().toLowerCase()] || f.clau.split('@')[0]],
+    ['entreno', 'tab-entrenos', (f) => f.clau]].map(([tipus, tab, nom]) => {
+    const bloc = crea('<div class="v2-bloc v2-arxiu" style="display:none"><div class="v2-bloc-cap"><h2>Abans de l\'aturada</h2><button type="button" class="v2-enllac" aria-expanded="false">Veure-la sencera</button></div><div></div></div>');
+    $('#' + tab).prepend(bloc);
+    return { tipus, bloc, nom };
+});
+async function pintarArxius() {
+    const files = await llegirArxiu();
+    arxius.forEach(({ tipus, bloc, nom }) => {
+        const llista = files.filter((f) => f.tipus === tipus && f.punts > 0)
+            .sort((a, b) => b.punts - a.punts || b.plens - a.plens || b.encerts_p10 - a.encerts_p10);
+        if (!llista.length) return;
+        const boto = $('button', bloc);
+        const pinta = (tot) => {
+            bloc.lastElementChild.innerHTML = (tot ? llista : llista.slice(0, 3)).map((f, i) => `<div class="v2-fila"><span class="m">${ordinal(i + 1)}</span><span class="r">${escapaHTML(nom(f))}</span><span class="v2-res">${f.punts} pts</span></div>`).join('');
+            boto.textContent = tot ? 'Veure només el podi' : 'Veure-la sencera';
+            boto.setAttribute('aria-expanded', tot);
+        };
+        boto.onclick = () => pinta(boto.getAttribute('aria-expanded') !== 'true');
+        boto.style.display = llista.length > 3 ? '' : 'none';
+        pinta(false);
+        bloc.style.display = '';
+    });
+}
+
 // --- Plantilla ---
 function pintarPlantilla() {
     const cont = $('#v2-plantilla');
@@ -198,6 +224,7 @@ const espera = setInterval(() => {
     setTimeout(() => {
         if (location.hash) obrirRuta(); else history.replaceState(null, '', location.pathname + location.search + '#inici');
         pintarCrida();
+        pintarArxius();
     }, 1200);
 }, 250);
 // En tornar a la portada es torna a mirar si falta la quiniela

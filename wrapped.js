@@ -385,7 +385,12 @@
             llegeix('classificacio_quiniela', q => q.order('puntos_totales', { ascending: false }).order('plens', { ascending: false }).order('encerts_p10', { ascending: false })),
             llegeix('vots_mvp'), llegeix('punts_entreno')
         ]);
-        return { quinieles, reals, classificacio, vots, entrenos };
+        // Si els punts s'han reiniciat aquest any, el Wrapped compta el que hi havia abans
+        const arxiu = await llegirArxiu();
+        const q = arxiu.filter(f => f.tipus === 'quiniela').map(f => ({ id_jugador: f.clau, puntos_totales: f.punts, plens: f.plens, encerts_p10: f.encerts_p10 }))
+            .sort((a, b) => b.puntos_totales - a.puntos_totales || b.plens - a.plens || b.encerts_p10 - a.encerts_p10);
+        const e = arxiu.filter(f => f.tipus === 'entreno').map(f => ({ nom_jugador: f.clau, puntos_totales: f.punts }));
+        return { quinieles, reals, classificacio: q.length ? q : classificacio, vots, entrenos: e.length ? e : entrenos };
     }
 
     function nomPerCorreu(c) { return (typeof dadesPerfilsMapejades !== 'undefined' && dadesPerfilsMapejades[String(c).trim().toLowerCase()]) || String(c).split('@')[0]; }

@@ -654,6 +654,12 @@
                     <p style="color:var(--text-muted); font-size:var(--fs-sm); margin-top:-0.6rem; margin-bottom:1.2rem;">En cas d'empat a punts, desempata primer qui tingui més plens i després qui hagi encertat més cops el resultat exacte.</p>
                     <div id="tabla-ranking-quiniela-pestana"><div class="esquelet"></div><div class="esquelet"></div><div class="esquelet"></div></div>
                 </div>
+                <div class="card" id="arxiu-quiniela" style="display:none;">
+                    <details>
+                        <summary style="cursor:pointer; line-height:44px; font-weight:700;">Com va quedar abans de l'aturada de Nadal</summary>
+                        <div class="arxiu-llista"></div>
+                    </details>
+                </div>
                 <div class="card">
                     <h3><span class="card-icon icon-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span> Evolució de Punts per Jornada</h3>
                     <div id="taula-evolucio-quiniela">Carregant l'evolució...</div>
@@ -735,6 +741,12 @@
                 <p class="text-intro">Classificació global de punts d'entreno.</p>
                 <div id="tabla-ranking-entrenos-full">Carregant el rànquing complet...</div>
             </div>
+                <div class="card" id="arxiu-entrenos" style="display:none;">
+                    <details>
+                        <summary style="cursor:pointer; line-height:44px; font-weight:700;">Com va quedar abans de l'aturada de Nadal</summary>
+                        <div class="arxiu-llista"></div>
+                    </details>
+                </div>
         </div>
 
         <div id="tab-stats" class="tab-content">
@@ -1531,7 +1543,7 @@
 
         // Còpia de seguretat: baixa totes les taules de l'app a un fitxer JSON (només admin)
         const TAULES_COPIA = ['perfils', 'jugadors', 'gestors', 'quinieles', 'resultados_reales', 'classificacio_quiniela', 'punts_jornada_quiniela',
-            'partits_jornada', 'estado_porra', 'estado_mvp', 'vots_mvp', 'multas', 'aniversaris', 'punts_entreno', 'punts_entreno_log',
+            'partits_jornada', 'estado_porra', 'estado_mvp', 'vots_mvp', 'multas', 'aniversaris', 'punts_entreno', 'punts_entreno_log', 'arxiu_classificacions',
             'fisio_sessions', 'fisio_reserves', 'cartell_partit'];
 
         async function descarregarCopia() {
@@ -1687,7 +1699,7 @@
             const idxQ = correu ? rankingQuinielaCache.findIndex(r => r.id_jugador.trim().toLowerCase() === correu) : -1;
             const filaQ = idxQ >= 0 ? rankingQuinielaCache[idxQ] : null;
             const entrenosOrd = [...entrenos].sort((a, b) => b.puntos_totales - a.puntos_totales);
-            const idxE = entrenosOrd.findIndex(e => coincideixNom(e.nom_jugador, nom));
+            const idxE = totATzero(entrenosOrd) ? -1 : entrenosOrd.findIndex(e => coincideixNom(e.nom_jugador, nom));
             const filaE = idxE >= 0 ? entrenosOrd[idxE] : null;
             let mvps = 0;
             Object.keys(window.palmaresMvpCache || {}).forEach(n => { if (coincideixNom(n, nom)) mvps += window.palmaresMvpCache[n]; });
@@ -1723,6 +1735,32 @@
             `;
         }
 
+        // Classificacions guardades abans de reiniciar els punts (supabase_reinici_nadal.sql)
+        let arxiuPromesa = null;
+        function llegirArxiu() {
+            if (!arxiuPromesa) arxiuPromesa = Promise.resolve(clienteSupabase.from('arxiu_classificacions').select('*').eq('periode', CONFIG.ARXIU.periode))
+                .then((r) => (r && !r.error && r.data) || []).catch(() => []);
+            return arxiuPromesa;
+        }
+        const totATzero = (files) => files.every((f) => !f.puntos_totales);
+        const MSG_ZERO = 'Comptador a zero. La classificació nova comença ara.';
+
+        async function pintarArxiu() {
+            const files = await llegirArxiu();
+            const ordenar = (tipus) => files.filter((f) => f.tipus === tipus && f.punts > 0)
+                .sort((a, b) => b.punts - a.punts || b.plens - a.plens || b.encerts_p10 - a.encerts_p10);
+            const blocs = [
+                ['arxiu-quiniela', ordenar('quiniela'), (f) => dadesPerfilsMapejades[f.clau.trim().toLowerCase()] || f.clau.split('@')[0]],
+                ['arxiu-entrenos', ordenar('entreno'), (f) => f.clau]
+            ];
+            blocs.forEach(([id, llista, nom]) => {
+                const caixa = document.getElementById(id);
+                if (!caixa || !llista.length) return;
+                caixa.querySelector('.arxiu-llista').innerHTML = llista.map((f, i) => `<div class="perfil-bloc" style="margin-top:0.4rem;"><span class="fs-md">${ordinal(i + 1)} · ${escapaHTML(nom(f))}</span><strong style="color:var(--gold); white-space:nowrap;">${Number(f.punts)} pts</strong></div>`).join('');
+                caixa.style.display = 'block';
+            });
+        }
+
         async function cargarRanking() {
             const { data: ranking, error } = await clienteSupabase.from('classificacio_quiniela').select('*')
                 .order('puntos_totales', { ascending: false })
@@ -1732,6 +1770,14 @@
             const rankingQuinielaPestanaEl = document.getElementById('tabla-ranking-quiniela-pestana');
             if (error || !ranking || ranking.length === 0) { return; }
             
+            pintarArxiu();
+            if (totATzero(ranking)) {
+                rankingQuinielaCache = []; tendenciesQuiniela = {};
+                if (rankingEl) rankingEl.innerHTML = estatBuit(MSG_ZERO);
+                if (rankingQuinielaPestanaEl) rankingQuinielaPestanaEl.innerHTML = estatBuit(MSG_ZERO);
+                actualitzarDadesRapides();
+                return;
+            }
             rankingQuinielaCache = ranking;
             calcularTendenciesQuiniela(ranking);
             let htmlFull = '';
@@ -1749,6 +1795,7 @@
                 if(rankingEl) rankingEl.innerHTML = estatBuit('Encara no hi ha punts d\'entreno registrats.'); 
                 return; 
             }
+            if (totATzero(ranking)) { if(rankingEl) rankingEl.innerHTML = estatBuit(MSG_ZERO); return; }
             if(rankingEl) rankingEl.innerHTML = podiHTML(ranking.map(pos => ({ nom: pos.nom_jugador, valor: pos.puntos_totales })), '');
         }
 
@@ -1759,6 +1806,8 @@
                 if(rankingEl) rankingEl.innerHTML = estatBuit('Encara no hi ha punts d\'entreno registrats.'); 
                 return; 
             }
+            pintarArxiu();
+            if (totATzero(ranking)) { if(rankingEl) rankingEl.innerHTML = estatBuit(MSG_ZERO); return; }
             let html = ''; ranking.forEach((pos, index) => { html += generarFilaRankingHTML({ id_jugador: pos.nom_jugador, valor: pos.puntos_totales }, index, 'pts', 'color:var(--info)'); });
             if(rankingEl) rankingEl.innerHTML = html;
         }
@@ -2737,7 +2786,9 @@ async function eliminarResumPartit() {
         async function cargarEvolucioQuiniela() {
             const cont = document.getElementById('taula-evolucio-quiniela');
             if (!cont) return;
-            const { data: files } = await clienteSupabase.from('punts_jornada_quiniela').select('*');
+            let { data: files } = await clienteSupabase.from('punts_jornada_quiniela').select('*');
+            const tall = (await llegirArxiu()).find((f) => f.tipus === 'meta');
+            if (files && tall) files = files.filter((f) => f.jornada > tall.punts);
             if (!files || files.length === 0) { cont.innerHTML = estatBuit('Encara no hi ha jornades resoltes.'); return; }
 
             let jornadesSet = new Set();

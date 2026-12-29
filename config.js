@@ -7,6 +7,8 @@ const CONFIG = (() => {
     return {
         // Escuts propis de rivals a la carpeta escuts/, p. ex. ['cabrils.png']
         ESCUTS_LOCALS: [],
+        // Classificacions guardades abans de l'últim reinici de punts
+        ARXIU: { periode: '2026-nadal' },
         SHEET_ID: '1CB3J-6sIzuWxUzCqFARUIoYySyj-dlyuSNkuDu5DMbo',
         TEMPORADA,
         TEMPORADA_BARRA: `${a}/${b}`,             // "26/27" per mostrar a pantalla
